@@ -3,7 +3,7 @@ import {
   G, itemsOn, findItem, place, unequip, rotate, repack, buildDeck, deckBreakdown,
   spawnItem, save, wipeSave, carriedBadge, openCrate, sellItem, isBuilt,
   repairCost, repairBuilding, hasDog, rechargeRune, rechargeCost,
-  equipItem, unequipItem, equippedInSlot, EQUIP_SLOTS,
+  equipItem, unequipItem, equippedInSlot, EQUIP_SLOTS, isEquipment, slotsFor,
 } from '../state';
 import type { EquipSlot } from '../types';
 import { embark } from '../expedition';
@@ -34,6 +34,13 @@ function select(uid: number | null) {
 
 action('v-select-stash', (arg) => {
   const uid = Number(arg);
+  const inst = findItem(uid);
+  // tap-to-equip: tapping gear sends it to its slot (works where drag-and-drop can't, e.g. touch)
+  if (inst && isEquipment(inst.itemId)) {
+    const slots = slotsFor(inst.itemId);
+    const target = slots.find((s) => !equippedInSlot(s)) ?? slots[0];
+    if (equipItem(uid, target)) { select(null); pendingSellUid = null; save(); rerender(); return; }
+  }
   select(selectedUid === uid ? null : uid);
   pendingSellUid = null;
   rerender();
@@ -259,7 +266,7 @@ export function renderVillage(root: HTMLElement) {
       hint = 'Click a new spot to move it, or click it again to stash it. R rotates.';
     }
   } else {
-    hint = 'Click an item, then a spot in the pack. Click packed items to pick them up.';
+    hint = 'Tap gear to equip it (or drag it to a slot); tap supplies, then a spot in the pack. Click packed items to pick them up.';
   }
 
   let toolbar = '';
