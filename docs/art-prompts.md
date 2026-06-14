@@ -1,5 +1,15 @@
 # Art prompts — generation queue (hand-off list)
 
+> **For the art agent (Joe's brother's Claude):** the whole job is three steps —
+> 1. `git checkout main && git pull`
+> 2. Ensure `.env` has `REPLICATE_API_TOKEN=r8_…`, then run **`npm run art && npm run art:bg`**
+>    (`npm run art` reads `scripts/art-manifest.json` and generates only the PNGs that are missing,
+>    so it's safe to re-run anytime; `art:bg` strips backgrounds).
+> 3. `git add public/art && git commit -m "art: new sprites" && git push`
+>
+> That's it — the game auto-uses any PNG in `public/art/`. The table below is just the human view of
+> what's currently un-generated; you don't need to copy prompts by hand, the manifest already has them.
+
 A running list of art that still needs real PNGs. Everything here currently renders with an
 in-style **SVG placeholder**, so the game is playable without it — these just upgrade the look.
 
