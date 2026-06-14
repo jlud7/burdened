@@ -7,6 +7,11 @@
 >
 > Lineage: [design-doc.md](design-doc.md) → [gdd-v2.md](gdd-v2.md) → [gdd-v3.md](gdd-v3.md) →
 > [gdd-v4.md](gdd-v4.md) → **gdd-v5-draft.md (proposed)**.
+>
+> The long-horizon vision that grows out of this spec — the seeded hand-drawn overworld, the story
+> (the sundering, Lacrima, the Caretaker), deepened town meta, cursed items, richer encounters, and
+> badges-as-classes — is banked separately in [gdd-v6-vision.md](gdd-v6-vision.md), sorted by build
+> horizon. This doc stays the focused, buildable-next core; that doc is the north star.
 
 ## 0. Why this draft exists
 
