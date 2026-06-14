@@ -188,7 +188,7 @@ function offerPanel(): string {
     })
     .join('');
   return `<div class="offer"><h3>${currentOffer!.title}</h3>${entries}
-    <p class="hint">Weight is the price: cross a threshold and Burden cards crowd your deck.</p></div>`;
+    <p class="hint">Weight is the price: loot rides into the fight as cards, and crossing a threshold piles on Curse cards.</p></div>`;
 }
 
 function nodePanel(): string {

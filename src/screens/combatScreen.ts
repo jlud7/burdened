@@ -1,5 +1,5 @@
-import { ENEMIES, DESTINATIONS, ITEMS, CARDS } from '../data';
-import { G, stageOf, displayName, carriedWeight, weightCapacity } from '../state';
+import { ENEMIES, DESTINATIONS, ITEMS } from '../data';
+import { G, stageOf, displayName, carriedWeight, weightCapacity, cardDef } from '../state';
 import { playCard, endTurn, intent, setFocus, livingEnemyIdxs, combatConsume, combatDrop } from '../combat';
 import { raidMeta } from '../raid';
 import { action, renderCard, hpBar, renderDeckList, statusChips, weightBar, itemChips } from '../ui';
@@ -60,10 +60,10 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-/** burden cards explain themselves in terms of the pack */
+/** curse cards explain themselves in terms of the pack */
 function burdenDesc(card: CombatCard): string | undefined {
-  const def = CARDS[card.defId];
-  if (def.type !== 'burden') return undefined;
+  const def = cardDef(card.defId);
+  if (def.type !== 'curse') return undefined;
   return `${def.desc} (⚖ ${carriedWeight()}/${weightCapacity()} — lighten the pack to shed this.)`;
 }
 
@@ -101,7 +101,7 @@ function enemyBox(i: number): string {
   </div>`;
 }
 
-/** in-combat pack strip: eat, throw, or abandon things to shed weight NOW */
+/** in-combat pack strip: abandon things to shed weight NOW (eating/throwing are cards — §3) */
 function combatPack(): string {
   const carriedItems = G.items.filter((i) => i.grid !== 'stash');
   const rows = carriedItems
@@ -110,12 +110,8 @@ function combatPack(): string {
       const stage = stageOf(inst);
       const fixed = def.kind === 'gear' || def.kind === 'badge';
       if (pendingUidC === inst.uid && !fixed) {
-        const throwable = !!stage?.throwPoison;
-        const edible = def.kind === 'consumable' && !throwable;
         return `<div class="cpack-item cpack-confirm">
           ${art(def.art, 'art-sm')}<span>${displayName(inst)}</span>
-          ${edible ? `<button class="btn btn-sm" data-action="c-eat" data-arg="${inst.uid}">eat</button>` : ''}
-          ${throwable ? `<button class="btn btn-sm" data-action="c-throw" data-arg="${inst.uid}">throw!</button>` : ''}
           <button class="btn btn-warn btn-sm" data-action="c-drop" data-arg="${inst.uid}">drop</button>
           <button class="btn btn-ghost btn-sm" data-action="c-cancel">×</button></div>`;
       }
@@ -125,7 +121,7 @@ function combatPack(): string {
     })
     .join('');
   return `<div class="pack-panel cpack">
-    <h3>The pack, mid-fight <span class="hint">— free actions: eat, throw, or abandon</span></h3>
+    <h3>The pack, mid-fight <span class="hint">— drop loot to shed weight (eat &amp; throw are cards in your hand now)</span></h3>
     ${weightBar()}
     <div class="cpack-list">${rows || '<small class="hint">You carry nothing.</small>'}</div>
   </div>`;

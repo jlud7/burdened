@@ -12,6 +12,13 @@
 > (the sundering, Lacrima, the Caretaker), deepened town meta, cursed items, richer encounters, and
 > badges-as-classes — is banked separately in [gdd-v6-vision.md](gdd-v6-vision.md), sorted by build
 > horizon. This doc stays the focused, buildable-next core; that doc is the north star.
+>
+> **Decisions locked (2026-06-14):** build the **v5 core first** and validate on the harness before
+> the bigger surface area; **defer the full radial overworld** — keep the simple pin → per-run spoke
+> for now (the hand-drawn seeded world is a later [MID] pass); Lacrima will grant **"tainted" boons**
+> (power with a subtle foreshadowing cost) when that system lands; the impending-raid day-clock is
+> **deferred** (today's post-extract raid stays). Implementation underway on branch
+> `claude/loot-encumbrance-journey-6xjlr9`, starting with the item→card model (§3) and curses (§4).
 
 ## 0. Why this draft exists
 

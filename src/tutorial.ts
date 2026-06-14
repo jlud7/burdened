@@ -27,12 +27,12 @@ const TIPS: Record<string, Tip> = {
     body: 'Click an item in the Stash, then a slot in the Pack. Every weapon, shield and rune you carry adds its cards to your combat deck — no classes, just what you pack. Watch the card count under the grid.',
   },
   map: {
-    id: 'tip-map', title: 'Greed has a weight',
-    body: 'Every item has a weight (⚖). Push past the marks on the weight bar and dead-weight Burden cards flood your deck. Loot greedily — but get home before the load buries you mid-fight.',
+    id: 'tip-map', title: 'What you carry, you draw',
+    body: 'Every treasure and scrap of food you pack becomes a card in the fight — a chalice you can hurl (losing its gold), an apple you can eat. Push past the weight marks and crippling Curse cards pile on top. Loot greedily — but the heavier you are, the more your hand clogs.',
   },
   combat: {
-    id: 'tip-combat', title: 'Shed the burden',
-    body: 'Greyed Burden cards are your loot choking the deck — you can’t play them. Hit “pack” to eat food or abandon treasure mid-fight; the instant you dip under the line, those cards leave your deck.',
+    id: 'tip-combat', title: 'Your loot is in your hands',
+    body: 'Loot and food show up as cards: Hurl a treasure at the focus for damage (but you lose it), or Eat food to heal. Greyed Curse cards are pure dead weight — drop treasure via “pack” to shed them. The instant you dip under a weight line, the curses leave your deck.',
   },
   night: {
     id: 'tip-night', title: 'The road home',
@@ -58,8 +58,8 @@ export function introModal(): string {
       <h1>BURDENED</h1>
       <p class="intro-tag">A deckbuilder where your own greed is the enemy.</p>
       <ul class="intro-points">
-        <li><strong>Your gear is your deck.</strong> Pack items into a grid — they become your cards.</li>
-        <li><strong>Treasure is heavy.</strong> Haul too much and Burden cards choke your hand in combat.</li>
+        <li><strong>What you carry, you draw.</strong> Pack items into a grid — gear, treasure and food all become cards in the fight.</li>
+        <li><strong>Treasure is heavy.</strong> Loot clogs your hand, and too much weight piles on crippling Curse cards.</li>
         <li><strong>Get in, grab loot, get home.</strong> At nightfall the road back turns against you.</li>
       </ul>
       <button class="btn btn-big" data-action="tip-intro">Step out the door</button>

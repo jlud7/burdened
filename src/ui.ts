@@ -1,6 +1,6 @@
-import { CARDS, ITEMS, WEIGHT_TIERS } from './data';
+import { ITEMS, WEIGHT_TIERS } from './data';
 import type { ItemDef } from './types';
-import { G, gridSize, itemsOn, fits, findItem, dims, carriedWeight, weightCapacity, loadLabel, stageOf, displayName } from './state';
+import { G, gridSize, itemsOn, fits, findItem, dims, carriedWeight, weightCapacity, loadLabel, stageOf, displayName, cardDef } from './state';
 import { art } from './art';
 
 // ---------- delegated actions ----------
@@ -120,7 +120,7 @@ export function weightBar(compact = false): string {
     (t) => `<span class="wt-tick" style="left:${t.at * 100}%" title="${t.label} at ${t.at * 100}%"></span>`,
   ).join('');
   const tierCls = tier === 'Light' ? 'wt-light' : tier === 'Encumbered' ? 'wt-enc' : tier === 'Heavily Encumbered' ? 'wt-heavy' : 'wt-over';
-  return `<div class="wt-wrap ${tierCls}${compact ? ' wt-compact' : ''}" title="Carried weight. Crossing a mark injects Burden cards into your deck — drop or eat things to pull them back out.">
+  return `<div class="wt-wrap ${tierCls}${compact ? ' wt-compact' : ''}" title="Carried weight. Crossing a mark injects crippling Curse cards into your deck — drop or eat things to pull them back out.">
     <div class="wt-bar"><div class="wt-fill" style="width:${pct}%"></div>${ticks}
       <span class="wt-label">⚖ ${wt}/${cap}${compact ? '' : ` — ${tier}`}</span></div>
   </div>`;
@@ -153,7 +153,7 @@ export function statusChips(statuses: Partial<Record<string, number>>): string {
 // ---------- cards ----------
 
 export function renderCard(defId: string, uid?: number, action?: string, descOverride?: string): string {
-  const def = CARDS[defId];
+  const def = cardDef(defId);
   const act = action && uid != null ? `data-action="${action}" data-arg="${uid}" data-card-uid="${uid}"` : '';
   const cost = def.unplayable ? '✕' : String(def.cost);
   // per the concept cards: art window on top, gem cost overlapping it, ribbon name banner
@@ -169,9 +169,9 @@ export function renderDeckList(deck: { defId: string }[]): string {
   const counts = new Map<string, number>();
   for (const c of deck) counts.set(c.defId, (counts.get(c.defId) ?? 0) + 1);
   const rows = [...counts.entries()]
-    .sort((a, b) => (CARDS[a[0]].unplayable ? 1 : 0) - (CARDS[b[0]].unplayable ? 1 : 0))
+    .sort((a, b) => (cardDef(a[0]).unplayable ? 1 : 0) - (cardDef(b[0]).unplayable ? 1 : 0))
     .map(([id, n]) => {
-      const def = CARDS[id];
+      const def = cardDef(id);
       return `<div class="deck-row ${def.unplayable ? 'deck-junk' : ''}">
         <span class="deck-count">${n}×</span> <strong>${def.name}</strong> <span class="deck-desc">${def.desc}</span>
       </div>`;

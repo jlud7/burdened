@@ -1,4 +1,4 @@
-export type CardType = 'attack' | 'skill' | 'junk' | 'burden';
+export type CardType = 'attack' | 'skill' | 'junk' | 'curse' | 'loot';
 
 /** statuses an enemy can carry (tick at the start of its action) */
 export type EnemyStatus = 'burn' | 'poison' | 'bleed' | 'blind' | 'weak';
@@ -28,12 +28,18 @@ export interface CardDef {
   /** counts toward the Marksman badge's every-3rd-shot crit */
   arrow?: boolean;
   unplayable?: boolean;
-  /** stays in hand at end of turn (Sluggish) */
+  /** stays in hand at end of turn (Aching Back / Dead Weight curses) */
   retain?: boolean;
-  /** burden triggers when the card is drawn */
+  /** curse triggers when the card is drawn */
   onDraw?: 'sap' | 'exhaust';
   /** playing this card destroys the granting item (e.g. Torch) */
   breaksItem?: boolean;
+  /** removed from combat for the rest of the fight once played/used (loot throws, eaten food) */
+  exhaust?: boolean;
+  /** a card templated live from a carried item instance (loot/crate/consumable — GDD v5 §3) */
+  item?: boolean;
+  /** while this card sits retained in hand, it drains this much energy each turn (Aching Back) */
+  sapInHand?: number;
 }
 
 export type ItemKind = 'gear' | 'badge' | 'consumable' | 'crate' | 'loot';
@@ -257,8 +263,10 @@ export interface CombatState {
   turn: number;
   /** arrows fired this combat (Marksman crit counter) */
   arrows: number;
-  /** Complete Exhaustion was drawn — no cards this turn */
+  /** Crushed was drawn — no cards this turn */
   exhausted: boolean;
+  /** Crushed also leaves you exposed: incoming damage +50% until your next turn (GDD v5 §4) */
+  vulnerable: boolean;
   /** village raid: remaining enemy waves after this one */
   waves?: string[];
   raid?: boolean;

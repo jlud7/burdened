@@ -31,10 +31,10 @@ export const CARDS: Record<string, CardDef> = {
   bite: { id: 'bite', name: 'Bite', cost: 1, type: 'attack', damage: 4, desc: 'The dog lunges. Deal 4 damage.', art: 'card_bite' },
   savage_bite: { id: 'savage_bite', name: 'Savage Bite', cost: 1, type: 'attack', damage: 5, bleed: 1, desc: 'Kennel-trained. Deal 5 damage, apply 1 Bleed.', art: 'card_savage_bite' },
   fetch: { id: 'fetch', name: 'Fetch', cost: 0, type: 'skill', draw: 2, desc: 'Good dog. Draw 2 cards.', art: 'card_fetch' },
-  // ---- burdens (the fluid encumbrance system, GDD v3 §3) ----
-  sluggish: { id: 'sluggish', name: 'Sluggish', cost: 0, type: 'burden', unplayable: true, retain: true, desc: 'Unplayable. Stays in hand, crowding out a draw each turn.', art: 'card_sluggish' },
-  heavily_encumbered: { id: 'heavily_encumbered', name: 'Heavily Encumbered', cost: 0, type: 'burden', unplayable: true, onDraw: 'sap', desc: 'Unplayable. When drawn: lose 2 Energy.', art: 'card_heavy_enc' },
-  complete_exhaustion: { id: 'complete_exhaustion', name: 'Complete Exhaustion', cost: 0, type: 'burden', unplayable: true, onDraw: 'exhaust', desc: 'Unplayable. When drawn: you cannot play cards this turn.', art: 'card_exhaustion' },
+  // ---- curses: the encumbrance system, now crippling (GDD v5 §4) ----
+  sluggish: { id: 'sluggish', name: 'Aching Back', cost: 0, type: 'curse', unplayable: true, retain: true, sapInHand: 1, desc: 'Curse. Unplayable, Retain. Sits in hand — crowds out a draw and drains 1 Energy each turn.', art: 'card_sluggish' },
+  heavily_encumbered: { id: 'heavily_encumbered', name: 'Dead Weight', cost: 0, type: 'curse', unplayable: true, retain: true, onDraw: 'sap', desc: 'Curse. Unplayable, Retain. When drawn: lose 2 Energy — and it lingers in hand.', art: 'card_heavy_enc' },
+  complete_exhaustion: { id: 'complete_exhaustion', name: 'Crushed', cost: 0, type: 'curse', unplayable: true, onDraw: 'exhaust', desc: 'Curse. Unplayable. When drawn: skip your turn, and take +50% damage until your next turn.', art: 'card_exhaustion' },
   cower: { id: 'cower', name: 'Cower in Fear', cost: 0, type: 'junk', unplayable: true, desc: 'The pack mule is panicking. Unplayable.', art: 'card_cower' },
   // ---- town cards (village raids, GDD v3 §8) ----
   catapult: { id: 'catapult', name: 'Catapult Volley', cost: 1, type: 'attack', damage: 12, desc: 'The blacksmith mans the war engine. Deal 12 damage.', art: 'card_catapult' },

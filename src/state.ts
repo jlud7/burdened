@@ -1,4 +1,4 @@
-import type { GameState, ItemInstance, Expedition, MapNode, NodeType, TimePhase, CombatCard, ConsumableStage } from './types';
+import type { GameState, ItemInstance, Expedition, MapNode, NodeType, TimePhase, CombatCard, ConsumableStage, CardDef } from './types';
 import {
   ITEMS, CARDS, SIDEKICKS, DESTINATIONS, BUILDINGS, BASE_DECK, DOG_CARDS,
   PACK_GRID, MULE_GRID, MULE_CURSES,
@@ -323,6 +323,63 @@ function pushCard(deck: CombatCard[], defId: string, sourceUid?: number, compani
   deck.push({ uid: cardUid++, defId, sourceUid, companion });
 }
 
+// ---- item cards: every carried loot/crate/consumable is also a card (GDD v5 §3) ----
+
+/** synthetic card defs templated live from a carried item, keyed by `item_<uid>` */
+const DYNAMIC_CARDS: Record<string, CardDef> = {};
+const GONE_CARD: CardDef = { id: '_gone', name: '—', cost: 0, type: 'junk', unplayable: true, desc: 'Gone.', art: 'card_cower' };
+
+/** resolve a card id to its def — real cards first, then live item-cards */
+export function cardDef(defId: string): CardDef {
+  return CARDS[defId] ?? DYNAMIC_CARDS[defId] ?? GONE_CARD;
+}
+
+/** the kinds of item that ride into the fight as their own card */
+function emitsItemCard(inst: ItemInstance): boolean {
+  const k = ITEMS[inst.itemId].kind;
+  return k === 'loot' || k === 'crate' || k === 'consumable';
+}
+
+/** build (and register) the card a carried item injects, reflecting its live stage */
+export function buildItemCardDef(inst: ItemInstance): CardDef {
+  const def = ITEMS[inst.itemId];
+  const id = 'item_' + inst.uid;
+  let card: CardDef;
+  if (def.kind === 'loot' || def.kind === 'crate') {
+    const dmg = Math.max(1, Math.round(def.weight));
+    const worth = def.gold ? `lose ${def.gold} gold` : 'lose it for good';
+    card = {
+      id, name: `Hurl ${def.name}`, cost: 1, type: 'loot', item: true, exhaust: true,
+      damage: dmg, art: def.art,
+      desc: `Throw it at the focus: ${dmg} damage. Exhaust — you ${worth}.`,
+    };
+  } else {
+    const stage = stageOf(inst);
+    if (stage?.throwPoison) {
+      card = {
+        id, name: `Throw ${def.name}`, cost: 0, type: 'loot', item: true, exhaust: true,
+        poison: stage.throwPoison, art: def.art,
+        desc: `${stage.name}. Hurl it at the focus: ${stage.throwPoison} Poison. Exhaust.`,
+      };
+    } else {
+      const heal = stage ? stage.heal ?? 0 : def.cookable ? (inst.cooked ? def.heal ?? 0 : def.rawHeal ?? 0) : def.heal ?? 0;
+      const bits: string[] = [];
+      if (heal) bits.push(`heal ${heal}`);
+      if (stage?.gainEnergy) bits.push(`+${stage.gainEnergy} energy`);
+      if (stage?.block) bits.push(`+${stage.block} block`);
+      if (def.maxHpBonus) bits.push(`+${def.maxHpBonus} max HP`);
+      if (def.clearStatuses) bits.push('clear debuffs');
+      card = {
+        id, name: `Eat ${def.name}`, cost: 0, type: 'skill', item: true, exhaust: true,
+        heal, gainEnergy: stage?.gainEnergy, block: stage?.block, art: def.art,
+        desc: `Eat: ${bits.join(', ') || 'a small bite'}. Exhaust.`,
+      };
+    }
+  }
+  DYNAMIC_CARDS[id] = card;
+  return card;
+}
+
 /**
  * The full deck implied by the current state: naked base deck (badge-transformed),
  * cards from gridded gear, the dog, the sidekick, mule curses, and the burden
@@ -334,10 +391,14 @@ export function buildDeck(forRaid = false): CombatCard[] {
   const badge = carriedBadge();
   const transform = badge ? ITEMS[badge.itemId].badge?.transform ?? {} : {};
   for (const cid of BASE_DECK) pushCard(deck, transform[cid] ?? cid, badge?.uid);
-  // gear cards
+  // gear cards — and, in the field, every loot/crate/consumable as its own item card (§3)
   for (const inst of carried()) {
     const def = ITEMS[inst.itemId];
     for (const cid of def.cards ?? []) pushCard(deck, cid, inst.uid);
+    if (!forRaid && emitsItemCard(inst)) {
+      buildItemCardDef(inst); // registers `item_<uid>` in DYNAMIC_CARDS
+      pushCard(deck, 'item_' + inst.uid, inst.uid);
+    }
   }
   // the dog defends the road and the village alike
   const exp = G.expedition;
@@ -369,7 +430,7 @@ export function buildDeck(forRaid = false): CombatCard[] {
 
 export function deckBreakdown() {
   const deck = buildDeck();
-  const playable = deck.filter((c) => !CARDS[c.defId].unplayable).length;
+  const playable = deck.filter((c) => !cardDef(c.defId).unplayable).length;
   return { total: deck.length, playable, burdens: deck.length - playable };
 }
 

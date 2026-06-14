@@ -457,10 +457,15 @@ body.phase-night .intent-aim { color: #e0a98f; }
 
 /* ---------- burden cards & exhaustion ---------- */
 
-.card-burden { background: #c9bfae; color: #00000088; cursor: not-allowed; }
-.card-burden .card-art { opacity: 0.6; filter: saturate(0.35); }
-.card-burden .card-cost { background: #8a7a66; }
-.card-burden .card-name { background: #d8cfc0; }
+/* curses: the crippling encumbrance cards (GDD v5 §4) — sickly and inert */
+.card-curse { background: #b9a7b4; color: #00000099; cursor: not-allowed; }
+.card-curse .card-art { opacity: 0.55; filter: saturate(0.3) hue-rotate(-25deg); }
+.card-curse .card-cost { background: #6e5a6a; }
+.card-curse .card-name { background: #c7b3c2; }
+/* loot cards: treasure you set down to fight — throwable, but you'd lose it (GDD v5 §3) */
+.card-loot { background: #ecdcae; box-shadow: inset 0 0 0 2px #c9a24a88; }
+.card-loot .card-cost { background: #b8862b; }
+.card-loot .card-name { background: #e0ca7f; }
 .exhausted-banner {
   text-align: center; font-weight: bold; color: var(--red); letter-spacing: 1px;
   background: #a04b3b1a; border: 2px dashed var(--red); border-radius: var(--radius);

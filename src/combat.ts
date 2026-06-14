@@ -1,8 +1,8 @@
 import type { CombatCard, CombatState, EnemyInstance, CompanionState, EnemyMove, EnemyStatus } from './types';
-import { CARDS, ENEMIES, ITEMS, NIGHT_MULT, WEIGHT_TIERS, SIDEKICKS, DOG_HP } from './data';
+import { ENEMIES, ITEMS, NIGHT_MULT, WEIGHT_TIERS, SIDEKICKS, DOG_HP } from './data';
 import {
   G, buildDeck, shuffle, rand, destroyItem, perish, isNight,
-  carriedBadge, healPlayer, consume, requiredBurdens, hasDog,
+  carriedBadge, healPlayer, consume, requiredBurdens, hasDog, cardDef, findItem,
 } from './state';
 import { rerender } from './router';
 import { floatText, shake, flash, screenShake } from './fx';
@@ -78,6 +78,7 @@ export function startCombat(enemyIds: string[], opts: CombatOpts) {
     turn: 1,
     arrows: 0,
     exhausted: false,
+    vulnerable: false,
     waves: opts.waves,
     raid: opts.raid,
     over: false,
@@ -139,14 +140,15 @@ function drawCards(n: number) {
     if (c.hand.length >= 10) return;
     const card = c.draw.pop()!;
     c.hand.push(card);
-    // burdens bite the moment they hit your hand (GDD v3 §3)
-    const def = CARDS[card.defId];
+    // curses bite the moment they hit your hand (GDD v5 §4)
+    const def = cardDef(card.defId);
     if (def.onDraw === 'sap') {
       c.energy = Math.max(0, c.energy - 2);
-      floatText(document.getElementById('energy-orb'), 'the weight drags: -2 energy', 'ft-junk');
+      floatText(document.getElementById('energy-orb'), 'dead weight drags: -2 energy', 'ft-junk');
     } else if (def.onDraw === 'exhaust') {
       c.exhausted = true;
-      floatText(document.getElementById('player-box'), 'completely exhausted!', 'ft-junk');
+      c.vulnerable = true; // Crushed: skip the turn AND take +50% this turn
+      floatText(document.getElementById('player-box'), 'crushed — exposed!', 'ft-junk');
     }
   }
 }
@@ -196,9 +198,10 @@ function checkWin(): boolean {
       c.playerBlock = 0;
       c.energy = c.maxEnergy;
       c.exhausted = false;
+      c.vulnerable = false;
       c.turn = 1;
-      c.discard.push(...c.hand.filter((h) => !CARDS[h.defId].retain));
-      c.hand = c.hand.filter((h) => CARDS[h.defId].retain);
+      c.discard.push(...c.hand.filter((h) => !cardDef(h.defId).retain));
+      c.hand = c.hand.filter((h) => cardDef(h.defId).retain);
       rollTargets(c);
       drawCards(5 - c.hand.length);
       rerender();
@@ -214,13 +217,53 @@ function checkWin(): boolean {
   return true;
 }
 
+/**
+ * Resolve a card templated from a carried item (GDD v5 §3): hurl loot for weight damage,
+ * or eat/throw a consumable through the existing `consume()` path. Either way the source
+ * item is destroyed and the card exhausts (no copy returns to the deck this fight).
+ */
+function resolveItemCard(card: CombatCard) {
+  const c = G.combat!;
+  const playerBox = document.getElementById('player-box');
+  ensureFocusAlive();
+  const inst = card.sourceUid != null ? findItem(card.sourceUid) : undefined;
+  if (inst) {
+    const def = ITEMS[inst.itemId];
+    if (def.kind === 'loot' || def.kind === 'crate') {
+      const dmg = Math.max(1, Math.round(def.weight));
+      floatText(playerBox, `you hurl the ${def.name.toLowerCase()}!`, 'ft-dmg');
+      dealDamageTo(c.focus, dmg);
+      destroyItem(inst.uid);
+    } else {
+      // consumable: reuse the eat/throw logic, surfacing combat-only effects
+      const res = consume(inst.uid, true); // destroys the item
+      if (res.gainEnergy) c.energy += res.gainEnergy;
+      if (res.block) gainBlock(res.block);
+      if (res.thrownPoison) { addEnemyStatus(c.focus, 'poison', res.thrownPoison); shake(enemyEl(c.focus)); }
+      if (res.transformedTo) {
+        // the Sharp Bone lands in the pack; its card drops into the discard pile
+        const tdef = ITEMS[res.transformedTo];
+        const bone = G.items[G.items.length - 1];
+        for (const cid of tdef.cards ?? []) c.discard.push({ uid: 200000 + rand(1e6), defId: cid, sourceUid: bone?.uid });
+      }
+      floatText(playerBox, res.msg, res.thrownPoison ? 'ft-status' : 'ft-heal');
+    }
+  }
+  // exhaust: drop any stray copies tied to this item, then reconcile the deck
+  const strip = (pile: CombatCard[]) => pile.filter((p) => p.sourceUid !== card.sourceUid);
+  c.draw = strip(c.draw);
+  c.discard = strip(c.discard);
+  c.hand = strip(c.hand);
+  syncBurdens();
+}
+
 export function playCard(uid: number) {
   const c = G.combat!;
   if (c.over) return;
   const idx = c.hand.findIndex((h) => h.uid === uid);
   if (idx < 0) return;
   const card = c.hand[idx];
-  const def = CARDS[card.defId];
+  const def = cardDef(card.defId);
   const cardEl = document.querySelector(`[data-card-uid="${uid}"]`);
 
   if (c.exhausted) {
@@ -244,6 +287,14 @@ export function playCard(uid: number) {
 
   c.energy -= def.cost;
   c.hand.splice(idx, 1);
+
+  // item cards (loot throws, eaten/thrown food) resolve through their source item, then exhaust
+  if (def.item) {
+    resolveItemCard(card);
+    checkWin();
+    rerender();
+    return;
+  }
 
   let exhaustedCard = false;
   if (def.breaksItem && card.sourceUid != null) {
@@ -314,9 +365,11 @@ function incapacitate(c: CombatState) {
 }
 
 function hitPlayer(c: CombatState, attack: number) {
-  const blocked = Math.min(c.playerBlock, attack);
+  // Crushed leaves you exposed: +50% incoming until your next turn (GDD v5 §4)
+  const incoming = c.vulnerable ? Math.ceil(attack * 1.5) : attack;
+  const blocked = Math.min(c.playerBlock, incoming);
   c.playerBlock -= blocked;
-  const through = attack - blocked;
+  const through = incoming - blocked;
   G.hp = Math.max(0, G.hp - through);
   if (through > 0) {
     screenShake();
@@ -391,6 +444,7 @@ export function endTurn() {
   rollTargets(c);
   c.playerBlock = 0;
   c.exhausted = false;
+  c.vulnerable = false;
   const sleep = c.playerStatuses.sleep ?? 0;
   c.energy = Math.max(0, c.maxEnergy - sleep);
   if (sleep) {
@@ -398,9 +452,15 @@ export function endTurn() {
     c.playerStatuses.sleep = 0;
   }
   c.turn++;
-  // Sluggish cards retain, crowding out draws (GDD v3 §3)
-  c.discard.push(...c.hand.filter((h) => !CARDS[h.defId].retain));
-  c.hand = c.hand.filter((h) => CARDS[h.defId].retain);
+  // curses retain, crowding out draws (GDD v5 §4)
+  c.discard.push(...c.hand.filter((h) => !cardDef(h.defId).retain));
+  c.hand = c.hand.filter((h) => cardDef(h.defId).retain);
+  // Aching Back drains energy for every turn it lingers in hand
+  const sap = c.hand.reduce((s, h) => s + (cardDef(h.defId).sapInHand ?? 0), 0);
+  if (sap) {
+    c.energy = Math.max(0, c.energy - sap);
+    floatText(document.getElementById('energy-orb'), `aching back: -${sap} energy`, 'ft-junk');
+  }
   let draws = 5 - c.hand.length;
   const rooted = c.playerStatuses.rooted ?? 0;
   if (rooted) {
@@ -417,12 +477,18 @@ export function endTurn() {
 // ---------- the pack, mid-combat: eat, throw, drop (the fluid part of §3) ----------
 
 /**
- * Reconcile burden cards across all piles with the current carried weight —
- * called after anything is dropped or eaten mid-combat.
+ * Reconcile the deck with the current pack after anything is dropped/eaten/thrown mid-combat:
+ * shed curse cards as the load lightens, and drop any item card whose item is now gone (§3, §4).
  */
 export function syncBurdens() {
   const c = G.combat;
   if (!c || c.raid) return;
+  // an item card whose source item no longer exists has left the fight
+  const orphaned = (p: CombatCard) =>
+    p.defId.startsWith('item_') && (p.sourceUid == null || !findItem(p.sourceUid));
+  c.draw = c.draw.filter((p) => !orphaned(p));
+  c.hand = c.hand.filter((p) => !orphaned(p));
+  c.discard = c.discard.filter((p) => !orphaned(p));
   const req = requiredBurdens();
   for (const tier of WEIGHT_TIERS) {
     const want = req[tier.cardId] ?? 0;
