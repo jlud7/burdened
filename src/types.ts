@@ -104,6 +104,8 @@ export interface ItemDef {
   essence?: number;
   /** torch: lights the path home, reducing corruption */
   light?: boolean;
+  /** runestone: max spell charges; grants its card only while charges remain, recharge for coin (GDD v5 §5.2) */
+  charges?: number;
 }
 
 /** a concrete item instance, possibly placed on a grid */
@@ -121,6 +123,8 @@ export interface ItemInstance {
   cooked?: boolean;
   /** a weapon currently wielded (primary/secondary): only then does it grant its cards (GDD v5 §5.3) */
   wield?: boolean;
+  /** runestone spell charges remaining (undefined = full); spent per cast, refilled at the village */
+  charge?: number;
 }
 
 /** one move in an enemy's repeating pattern */

@@ -429,10 +429,13 @@ Unchanged in spirit; the bar moves because the mechanics do. After any `data.ts`
    (Short / Standard / Long, relative to each zone's baseline, clamped 3–9 cols) so committing to the
    road is the player's own greed call. Length currently = node count only; risk/reward *scaling*
    (the full §2.4) is still the open question.
-4. **Prep economy (§5.1–5.2).** Companion cost ladder + the Vagabond; runestone charges + village
-   recharge + rarity. The coin sinks that make stocking a budget. Re-tune the meta loop.
-5. **Player-like enemies (§5.4).** New humanoid foes with weapon/coin drops; the Cutpurse delivers
-   pilfering (§3.4) at the same time.
+4. **✅ DONE — Prep economy (§5.1–5.2).** Companion cost ladder + the Vagabond (cheap loot-hauler,
+   +25 capacity, feeble Flail); runestone **charges** (3) that gate the spell card and **recharge for
+   coin** at the village (gated behind the Apothecary for now; the Hermit's Hut is the later home).
+   Rarity/drop-pool changes for runes still pending. Re-tune the meta loop once the harness models it.
+5. **✅ DONE (first pass) — Player-like enemies (§5.4).** Cutpurse (its Snatch pilfers a loot card out
+   of the fight — §3.4) and Deserter (guards then strikes, drops a wieldable Club). Highwayman/Rival
+   and permanent-theft-on-flee are follow-ups.
 6. **Length *scaling* (§2.4)** — pending the open-question sign-off. Make a far pin out-reward AND
    out-kill a near one (loot density + night length), beyond just node count.
 7. **The pin-drop overworld (§2.1–2.2).** The big UI lift: centered hub embark + radial render.

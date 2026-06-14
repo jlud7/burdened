@@ -1,6 +1,6 @@
 import { ITEMS, WEIGHT_TIERS } from './data';
 import type { ItemDef } from './types';
-import { G, gridSize, itemsOn, fits, findItem, dims, carriedWeight, weightCapacity, loadLabel, stageOf, displayName, cardDef } from './state';
+import { G, gridSize, itemsOn, fits, findItem, dims, carriedWeight, weightCapacity, loadLabel, stageOf, displayName, cardDef, chargeOf } from './state';
 import { art } from './art';
 
 // ---------- delegated actions ----------
@@ -93,9 +93,10 @@ export function renderGrid(
     const tip = `${displayName(inst)} — ${stage ? stage.desc : def.desc} (⚖${def.weight})${wieldTip}`;
     const cls = `grid-item ${def.kind}${inst.wield ? ' wielded' : ''}${opts.selectedUid === inst.uid ? ' selected' : ''}${clickable ? '' : ' static'}`;
     const wieldPip = def.weapon ? `<span class="wield-pip" title="${inst.wield ? 'wielded' : 'stored — not granting cards'}">${inst.wield ? '⚔' : '🛇'}</span>` : '';
+    const chargePip = def.charges != null ? `<span class="charge-pip${chargeOf(inst) <= 0 ? ' empty' : ''}" title="rune charges left">⚡${chargeOf(inst)}</span>` : '';
     items += `<div class="${cls}" ${act} title="${tip}"
       style="grid-column:${inst.x + 1} / span ${d.w};grid-row:${inst.y + 1} / span ${d.h}">
-      ${art(def.art)}<span class="wt-pip">${def.weight}</span>${wieldPip}</div>`;
+      ${art(def.art)}<span class="wt-pip">${def.weight}</span>${wieldPip}${chargePip}</div>`;
   }
   return `<div class="grid grid-${grid}" style="--cols:${w};--rows:${h}">${cells}${items}</div>`;
 }

@@ -2,7 +2,7 @@ import { ITEMS, SIDEKICKS, DESTINATIONS, BUILDINGS, MULE_COST, KENNEL_UPGRADE_ES
 import {
   G, itemsOn, findItem, place, unequip, rotate, repack, buildDeck, deckBreakdown,
   spawnItem, save, wipeSave, carriedBadge, openCrate, sellItem, isBuilt,
-  repairCost, repairBuilding, hasDog, toggleWield,
+  repairCost, repairBuilding, hasDog, toggleWield, rechargeRune, rechargeCost,
 } from '../state';
 import { embark } from '../expedition';
 import { action, renderGrid, renderDeckList, resourceBar, setPreviewUid, refreshPreview, weightBar } from '../ui';
@@ -83,6 +83,11 @@ action('v-tidy', () => {
 
 action('v-wield', (arg) => {
   if (toggleWield(Number(arg))) save();
+  rerender();
+});
+
+action('v-recharge', (arg, ev) => {
+  if (!rechargeRune(Number(arg))) floatText(ev.target as Element, 'not enough gold', 'ft-junk');
   rerender();
 });
 
@@ -249,11 +254,15 @@ export function renderVillage(root: HTMLElement) {
   if (selected) {
     const def = ITEMS[selected.itemId];
     const canWield = def.weapon && selected.grid !== 'stash';
+    const rcost = def.charges != null ? rechargeCost(selected) : 0;
     toolbar = `<div class="pack-toolbar">
       <span class="hint">${def.name}${selected.rot ? ' (turned)' : ''}</span>
       ${def.w !== def.h ? `<button class="btn btn-sm" data-action="v-rotate">⟳ rotate <small>R</small></button>` : ''}
       ${canWield ? `<button class="btn btn-sm${selected.wield ? ' btn-ghost' : ''}" data-action="v-wield" data-arg="${selected.uid}"
         title="${selected.wield ? 'Sheathe it — stops granting cards' : 'Wield it (primary/secondary) — grants its cards'}">${selected.wield ? '⚔ sheathe' : '⚔ wield'}</button>` : ''}
+      ${rcost > 0 ? (isBuilt('apothecary')
+        ? `<button class="btn btn-sm" data-action="v-recharge" data-arg="${selected.uid}" title="Refill this rune's charges">⚡ recharge ◉${rcost}</button>`
+        : `<small class="hint">the Apothecary could recharge this</small>`) : ''}
       ${selected.grid !== 'stash' ? `<button class="btn btn-sm btn-ghost" data-action="v-stash-it">⤓ to stash</button>` : ''}
     </div>`;
   }

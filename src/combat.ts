@@ -337,6 +337,17 @@ export function playCard(uid: number) {
     floatText(document.getElementById('player-box'), 'the torch is gone', 'ft-junk');
   }
 
+  // runestone spells are metered: each cast spends a charge and exhausts for this fight (§5.2)
+  if (card.sourceUid != null) {
+    const src = findItem(card.sourceUid);
+    const max = src ? ITEMS[src.itemId].charges : undefined;
+    if (src && max != null) {
+      src.charge = (src.charge ?? max) - 1;
+      c.discard = c.discard.filter((p) => p.uid !== card.uid); // exhaust it (it was just discarded)
+      floatText(document.getElementById('player-box'), `the rune dims (${src.charge}/${max})`, 'ft-junk');
+    }
+  }
+
   checkWin();
   rerender();
 }

@@ -57,9 +57,9 @@ export const ITEMS: Record<string, ItemDef> = {
   tower_shield: { id: 'tower_shield', name: 'Tower Shield', kind: 'gear', w: 2, h: 2, weight: 14, value: 18, cards: ['bulwark', 'bulwark'], desc: 'Adds 2× Bulwark to your deck.', art: 'item_tower_shield' },
   hunter_badge: { id: 'hunter_badge', name: "Hunter's Charm", kind: 'gear', w: 1, h: 1, weight: 1, value: 12, cards: ['arrow', 'arrow'], desc: 'Adds 2× Arrow Shot to your deck.', art: 'item_hunter_badge' },
   deer_badge: { id: 'deer_badge', name: 'Deer Charm', kind: 'gear', w: 1, h: 1, weight: 1, value: 10, cards: ['sprint'], desc: 'Adds 1× Sprint to your deck.', art: 'item_deer_badge' },
-  fire_runestone: { id: 'fire_runestone', name: 'Runestone of Fire', kind: 'gear', w: 1, h: 1, weight: 1, value: 15, cards: ['fireball'], desc: 'Adds 1× Fireball to your deck.', art: 'item_fire_rune' },
-  frost_runestone: { id: 'frost_runestone', name: 'Runestone of Frost', kind: 'gear', w: 1, h: 1, weight: 1, value: 15, cards: ['frost_nova'], desc: 'Adds 1× Frost Nova to your deck.', art: 'item_frost_rune' },
-  dark_runestone: { id: 'dark_runestone', name: 'Runestone of Darkness', kind: 'gear', w: 1, h: 1, weight: 1, value: 18, cards: ['dark_blast'], desc: 'Adds 1× Dark Blast to your deck.', art: 'item_dark_rune' },
+  fire_runestone: { id: 'fire_runestone', name: 'Runestone of Fire', kind: 'gear', w: 1, h: 1, weight: 1, value: 15, charges: 3, cards: ['fireball'], desc: 'Rune (3 charges). Casts Fireball; spent charges recharge at the village.', art: 'item_fire_rune' },
+  frost_runestone: { id: 'frost_runestone', name: 'Runestone of Frost', kind: 'gear', w: 1, h: 1, weight: 1, value: 15, charges: 3, cards: ['frost_nova'], desc: 'Rune (3 charges). Casts Frost Nova; recharge at the village.', art: 'item_frost_rune' },
+  dark_runestone: { id: 'dark_runestone', name: 'Runestone of Darkness', kind: 'gear', w: 1, h: 1, weight: 1, value: 18, charges: 3, cards: ['dark_blast'], desc: 'Rune (3 charges). Casts Dark Blast; recharge at the village.', art: 'item_dark_rune' },
   torch: { id: 'torch', name: 'Torch', kind: 'gear', w: 1, h: 1, weight: 2, value: 3, cards: ['searing_strike'], light: true, desc: 'Lights the road home (less corruption). Can be swung — once.', art: 'item_torch' },
   healing_herbs: { id: 'healing_herbs', name: 'Healing Herbs', kind: 'gear', w: 1, h: 1, weight: 1, value: 5, cards: ['mend'], desc: 'Adds 1× Mend to your deck.', art: 'item_herbs' },
   sharp_bone: { id: 'sharp_bone', name: 'Sharp Bone', kind: 'gear', w: 1, h: 1, weight: 1, value: 2, cards: ['bone_stab'], desc: 'What the meat left behind. Adds 1× Sharp Bone (0 cost) to your deck.', art: 'item_bone' },
@@ -204,6 +204,8 @@ export const MULE_COST = 6;
 export const MULE_CURSES = 2; // Cower in Fear cards while hired
 /** weapons you can wield at once: a primary and a secondary (GDD v5 §5.3) */
 export const MAX_WIELD = 2;
+/** gold to restore one spent runestone charge at the village (GDD v5 §5.2) */
+export const RECHARGE_COST_PER = 4;
 export const MULE_GRID = { w: 3, h: 3 };
 export const PACK_GRID = { w: 5, h: 4 };
 

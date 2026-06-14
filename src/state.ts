@@ -1,7 +1,7 @@
 import type { GameState, ItemInstance, Expedition, MapNode, NodeType, TimePhase, CombatCard, ConsumableStage, CardDef } from './types';
 import {
   ITEMS, CARDS, SIDEKICKS, DESTINATIONS, BUILDINGS, BASE_DECK, DOG_CARDS,
-  PACK_GRID, MULE_GRID, MULE_CURSES, MAX_WIELD,
+  PACK_GRID, MULE_GRID, MULE_CURSES, MAX_WIELD, RECHARGE_COST_PER,
   MAX_WEIGHT, MULE_WEIGHT_BONUS, WEIGHT_TIERS, BURDEN_COPIES,
   CORRUPTION_NIGHT, TORCH_CORRUPTION_BONUS,
   RAID_CHANCE_PER_HEAT, RAID_CHANCE_CAP,
@@ -190,6 +190,38 @@ export function unequip(inst: ItemInstance) {
 
 export function isWeapon(itemId: string): boolean {
   return !!ITEMS[itemId].weapon;
+}
+
+// ---------- runestone charges (GDD v5 §5.2) ----------
+
+/** charges left on a runestone (undefined max = full); non-rune items are always "charged" */
+export function chargeOf(inst: ItemInstance): number {
+  const max = ITEMS[inst.itemId].charges;
+  return max == null ? Infinity : inst.charge ?? max;
+}
+
+export function hasCharge(inst: ItemInstance): boolean {
+  return chargeOf(inst) > 0;
+}
+
+/** gold to refill a runestone to full */
+export function rechargeCost(inst: ItemInstance): number {
+  const max = ITEMS[inst.itemId].charges;
+  if (max == null) return 0;
+  return Math.max(0, max - (inst.charge ?? max)) * RECHARGE_COST_PER;
+}
+
+export function rechargeRune(uid: number): boolean {
+  const inst = findItem(uid);
+  if (!inst) return false;
+  const max = ITEMS[inst.itemId].charges;
+  if (max == null) return false;
+  const cost = rechargeCost(inst);
+  if (cost <= 0 || G.resources.gold < cost) return false;
+  G.resources.gold -= cost;
+  inst.charge = max;
+  save();
+  return true;
 }
 
 /** carried weapons currently wielded (primary + secondary) */
@@ -437,7 +469,8 @@ export function buildDeck(forRaid = false): CombatCard[] {
   // gear cards — weapons only while wielded (§5.3); plus every loot/crate/consumable as its own card (§3)
   for (const inst of carried()) {
     const def = ITEMS[inst.itemId];
-    const grantsCards = !def.weapon || inst.wield;
+    // weapons grant cards only while wielded (§5.3); runestones only while charged (§5.2)
+    const grantsCards = (!def.weapon || inst.wield) && hasCharge(inst);
     if (grantsCards) for (const cid of def.cards ?? []) pushCard(deck, cid, inst.uid);
     if (!forRaid && emitsItemCard(inst)) {
       buildItemCardDef(inst); // registers `item_<uid>` in DYNAMIC_CARDS
