@@ -642,3 +642,36 @@ body.phase-night .coach { background: #c9a23f2e; }
 .intro-points li { font-size: 14px; line-height: 1.4; padding-left: 26px; position: relative; }
 .intro-points li::before { content: '◆'; position: absolute; left: 4px; top: 1px; color: var(--gold); }
 .intro-points strong { color: var(--ink); }
+
+/* ---------- mobile (phones, portrait) ---------- */
+@media (max-width: 600px) {
+  #app { padding: 10px 9px 26px; }
+
+  /* topbar wraps instead of crushing the zone name */
+  .topbar { flex-wrap: wrap; gap: 7px 10px; padding: 6px 2px 8px; margin-bottom: 11px; }
+  .topbar h1 { font-size: 17px; letter-spacing: 2px; flex: 1 1 100%; }
+  .topbar-mid, .topbar-right { gap: 7px; }
+  .time-pill, .torch-pill, .deck-pill { font-size: 12px; padding: 3px 9px; }
+
+  /* the battlefield scene: shrink combatants so the party + a companion fit without clipping */
+  .battlefield { padding: 14px 6px 22px; min-height: 218px; gap: 6px; }
+  .combatant .art-xl { width: 92px; height: 92px; }
+  .party { gap: 6px; }
+  .party .combatant { width: 150px; }
+  .enemies { gap: 6px; }
+  .enemies .combatant { width: 106px; }
+  .companion-box { width: 106px; }
+  .combatant .hp-bar { max-width: 118px; }
+  .duo .art-md { width: 56px; height: 56px; }
+  .intent { font-size: 13px; padding: 2px 9px; }
+
+  /* hand & cards: smaller so two fit per row with the energy orb and End Turn still reachable */
+  .hand-row { gap: 7px; }
+  .energy { width: 46px; height: 46px; font-size: 15px; border-width: 2.5px; }
+  .hand { min-height: 150px; padding: 10px 0 18px; }
+  .card { width: 92px; height: 132px; padding: 6px 6px 5px; border-radius: 8px; }
+  /* no overlap or tilt on touch — every card is its own clean tap target */
+  .fan { margin: 3px; transform: none; }
+  .fan:hover { transform: none; }
+  .pile-btn { font-size: 12px; padding: 3px 8px; }
+}
