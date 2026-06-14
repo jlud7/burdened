@@ -288,6 +288,75 @@ const EVENTS: EventDef[] = [
       { label: 'Wave him on', run: () => 'Whatever he\'s running from, you\'re walking toward it.' },
     ],
   },
+  {
+    text: 'A fox, caught in an old snare, gnaws at the cord and watches you with bright, wary eyes.',
+    choices: [
+      {
+        label: 'Free it',
+        hint: 'it might lead you somewhere',
+        run: () => {
+          openOffer('It darts off — then stops, looking back, where the brush hides a small chest.', ['small_chest']);
+          return 'The fox slips into the trees.';
+        },
+      },
+      { label: 'Leave it be', run: () => 'Not your problem. It watches you walk on.' },
+    ],
+  },
+  {
+    text: 'Mushrooms ring a flat stone, faintly glowing. Some you know. Some you don\'t.',
+    choices: [
+      {
+        label: 'Eat a handful',
+        hint: 'heal 10 — probably',
+        run: () => {
+          if (Math.random() < 0.6) return `Earthy and restorative. Healed ${healPlayer(10)} HP.`;
+          G.hp -= 7;
+          return 'The wrong ones. Your gut twists — lost 7 HP.';
+        },
+      },
+      {
+        label: 'Pocket a few',
+        hint: 'carry them out',
+        run: () => {
+          openOffer('You wrap them carefully.', ['berries']);
+          return 'Maybe someone back home knows which is which.';
+        },
+      },
+      { label: 'Step around them', run: () => 'Best not. You move on.' },
+    ],
+  },
+  {
+    text: 'A courier, days dead, satchel still buckled. The wax seal is official.',
+    choices: [
+      {
+        label: 'Take the satchel',
+        hint: 'coin, and questions',
+        run: () => {
+          openOffer('Coins, and a letter you won\'t read.', ['coin_bag', 'coin_bag']);
+          return 'Someone was waiting on this delivery. Not anymore.';
+        },
+      },
+      { label: 'Leave the courier in peace', run: () => 'You say a word over them and walk on. It\'s the decent thing.' },
+    ],
+  },
+  {
+    text: 'The fog thickens. A figure stands just off the path — too still to be living.',
+    choices: [
+      {
+        label: 'Approach it',
+        hint: 'a gift, or a wound',
+        run: () => {
+          if (Math.random() < 0.5) {
+            openOffer('Cold fingers press a stone into your palm.', [pick(runestones)]);
+            return 'It was only waiting to give this away.';
+          }
+          G.hp -= 8;
+          return 'It turns toward you — wrongly — and you flee. Lost 8 HP.';
+        },
+      },
+      { label: 'Keep to the path', run: () => 'You don\'t look back. The fog closes over it.' },
+    ],
+  },
 ];
 
 export let currentEvent: EventDef | null = null;

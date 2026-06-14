@@ -193,7 +193,18 @@ body.phase-night .line-open { stroke: #d8d0bc; }
 .node.here { transform: scale(1.25); background: var(--gold); z-index: 2; }
 .node.cleared { opacity: 0.6; }
 .node.corrupted { background: var(--red); color: var(--panel); opacity: 1; animation: pulse 1.2s infinite; }
-.node.fogged { color: var(--ink-soft); background: #cfc6ad; }
+.node.fogged {
+  color: var(--ink-soft); background: #cfc6ad;
+  border-style: dashed; border-color: #00000045;
+  animation: fog-drift 3.2s ease-in-out infinite;
+}
+@keyframes fog-drift { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+/* the fogged night road: cold, dim, and faintly glowing — you can't see what's there */
+body.phase-night .node.fogged {
+  background: #363c4a; color: #b6bdca; border-color: #ffffff33;
+  box-shadow: 0 0 9px #12161f99, 2px 2px 0 #00000022; text-shadow: 0 0 6px #000000aa;
+}
+@media (prefers-reduced-motion: reduce) { .node.fogged { animation: none; } }
 .node.reachable {
   cursor: pointer; border-color: var(--green);
   box-shadow: 0 0 0 4px #7a845055, 2px 2px 0 #00000022; animation: beckon 1.4s ease-in-out infinite;
