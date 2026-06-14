@@ -2,8 +2,10 @@ import { ITEMS, SIDEKICKS, DESTINATIONS, BUILDINGS, MULE_COST, KENNEL_UPGRADE_ES
 import {
   G, itemsOn, findItem, place, unequip, rotate, repack, buildDeck, deckBreakdown,
   spawnItem, save, wipeSave, carriedBadge, openCrate, sellItem, isBuilt,
-  repairCost, repairBuilding, hasDog, toggleWield, rechargeRune, rechargeCost,
+  repairCost, repairBuilding, hasDog, rechargeRune, rechargeCost,
+  equipItem, unequipItem, equippedInSlot, EQUIP_SLOTS,
 } from '../state';
+import type { EquipSlot } from '../types';
 import { embark } from '../expedition';
 import { action, renderGrid, renderDeckList, resourceBar, setPreviewUid, refreshPreview, weightBar } from '../ui';
 import { art } from '../art';
@@ -81,8 +83,17 @@ action('v-tidy', () => {
   rerender();
 });
 
-action('v-wield', (arg) => {
-  if (toggleWield(Number(arg))) save();
+action('equip-drop', (arg) => {
+  const [uid, slot] = arg.split(':');
+  if (equipItem(Number(uid), slot as EquipSlot)) save();
+  rerender();
+});
+action('unequip-drop', (arg) => {
+  if (unequipItem(Number(arg))) save();
+  rerender();
+});
+action('v-unequip', (arg) => {
+  if (unequipItem(Number(arg))) save();
   rerender();
 });
 
@@ -215,7 +226,8 @@ export function renderVillage(root: HTMLElement) {
             ? `<span class="sell-wrap"><button class="btn btn-sm ${selling ? 'btn-warn' : 'btn-ghost'}" data-action="v-sell" data-arg="${inst.uid}"
                 title="Sell the ${def.name} for ${def.value} gold">${selling ? `sure? ◉${def.value}` : `◉${def.value}`}</button></span>`
             : '';
-          return `<div class="stash-row"><button class="stash-item${sel}" data-action="v-select-stash" data-arg="${inst.uid}" title="${def.desc}">
+          return `<div class="stash-row"><button class="stash-item${sel}" data-action="v-select-stash" data-arg="${inst.uid}"
+            draggable="true" data-drag-uid="${inst.uid}" title="${def.desc}">
             ${art(def.art)}<span class="stash-label">${def.name}<small>${def.w}×${def.h} · ⚖${def.weight}${def.kind === 'badge' ? ' · badge' : ''}</small></span></button>${sellBtn}</div>`;
         })
         .join('')
@@ -253,13 +265,10 @@ export function renderVillage(root: HTMLElement) {
   let toolbar = '';
   if (selected) {
     const def = ITEMS[selected.itemId];
-    const canWield = def.weapon && selected.grid !== 'stash';
     const rcost = def.charges != null ? rechargeCost(selected) : 0;
     toolbar = `<div class="pack-toolbar">
       <span class="hint">${def.name}${selected.rot ? ' (turned)' : ''}</span>
       ${def.w !== def.h ? `<button class="btn btn-sm" data-action="v-rotate">⟳ rotate <small>R</small></button>` : ''}
-      ${canWield ? `<button class="btn btn-sm${selected.wield ? ' btn-ghost' : ''}" data-action="v-wield" data-arg="${selected.uid}"
-        title="${selected.wield ? 'Sheathe it — stops granting cards' : 'Wield it (primary/secondary) — grants its cards'}">${selected.wield ? '⚔ sheathe' : '⚔ wield'}</button>` : ''}
       ${rcost > 0 ? (isBuilt('apothecary')
         ? `<button class="btn btn-sm" data-action="v-recharge" data-arg="${selected.uid}" title="Refill this rune's charges">⚡ recharge ◉${rcost}</button>`
         : `<small class="hint">the Apothecary could recharge this</small>`) : ''}
@@ -319,6 +328,21 @@ export function renderVillage(root: HTMLElement) {
         title="${s.desc}">${s.name} ◉${s.cost}</button>`)
     .join('');
 
+  const SLOT_LABEL: Record<EquipSlot, string> = { primary: 'Primary Weapon', offhand: 'Off-hand', armor: 'Armor', badge: 'Badge' };
+  const equipHtml = EQUIP_SLOTS.map((slot) => {
+    const it = equippedInSlot(slot);
+    const inner = it
+      ? `<div class="slot-item" draggable="true" data-drag-uid="${it.uid}" data-action="v-unequip" data-arg="${it.uid}"
+           title="${ITEMS[it.itemId].name} — click or drag out to unequip">
+           ${art(ITEMS[it.itemId].art, 'art-sm')}<small>${ITEMS[it.itemId].name}</small></div>`
+      : '<span class="slot-empty">— empty —</span>';
+    return `<div class="equip-slot${it ? ' filled' : ''}" data-drop-slot="${slot}"><span class="slot-label">${SLOT_LABEL[slot]}</span>${inner}</div>`;
+  }).join('');
+  const equipPanel = `<div class="equip-panel">
+    <h2>Equipment <span class="hint">— drag gear into a slot. Equipped gear grants its cards; its weight still counts.</span></h2>
+    <div class="equip-slots">${equipHtml}</div>
+  </div>`;
+
   root.innerHTML = `
     ${introModal()}
     <header class="topbar">
@@ -332,11 +356,12 @@ export function renderVillage(root: HTMLElement) {
       <section class="panel">
         <h2>The Stash</h2>
         <p class="hint">${hint}</p>
-        <div class="stash">${stashHtml}</div>
+        <div class="stash" data-drop-unequip>${stashHtml}</div>
         ${cratesHtml}
       </section>
       <section class="panel panel-pack">
-        <h2>The Pack <span class="hint">— your gear IS your deck</span>
+        ${equipPanel}
+        <h2>The Pack <span class="hint">— your haul: supplies &amp; loot to carry</span>
           <button class="btn btn-sm btn-ghost tidy-btn" data-action="v-tidy" title="Rearrange the pack to close the gaps">tidy</button></h2>
         ${renderGrid('pack', { cellAction: 'v-cell', itemAction: 'v-item', selectedUid })}
         ${toolbar}

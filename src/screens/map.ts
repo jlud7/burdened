@@ -2,7 +2,7 @@ import { DESTINATIONS, ITEMS } from '../data';
 import {
   G, timePhase, corruptionChance, carryingLitTorch, deckBreakdown, buildDeck,
   findItem, nodeById, reachable, nodeKnown, stageOf, displayName, isBuilt,
-  carried, isWeapon, toggleWield,
+  carried, isEquipment, fieldEquip,
 } from '../state';
 import {
   currentOffer, noteText, packOpen, togglePack,
@@ -31,7 +31,7 @@ action('m-camp-rest', () => campRest());
 action('m-camp-tend', () => campTendList());
 action('m-tend', (arg) => campTend(Number(arg)));
 action('m-pack', () => togglePack());
-action('m-wield', (arg) => { toggleWield(Number(arg)); rerender(); });
+action('m-equip', (arg) => { fieldEquip(Number(arg)); rerender(); });
 action('m-deck', () => { deckOpen = !deckOpen; rerender(); });
 action('m-take', (arg) => takeLoot(Number(arg)));
 action('m-leave', (arg) => leaveLoot(Number(arg)));
@@ -282,15 +282,16 @@ export function renderMap(root: HTMLElement) {
         <button class="btn btn-warn btn-sm" data-action="m-drop-yes" data-arg="${pending.uid}">drop it</button>
         <button class="btn btn-ghost btn-sm" data-action="m-drop-no">keep it</button></div>`;
     }
-    const weapons = carried().filter((i) => isWeapon(i.itemId));
-    const wieldStrip = weapons.length
-      ? `<div class="wield-strip"><small class="hint">Weapons — wield up to 2 (only wielded ones grant cards; swap on a good find):</small>
-          <div class="droppables">${weapons
+    const gear = carried().filter((i) => isEquipment(i.itemId));
+    const wieldStrip = gear.length
+      ? `<div class="wield-strip"><small class="hint">Equipment — tap a find to equip it (only equipped gear grants cards; its weight counts):</small>
+          <div class="droppables">${gear
             .map((inst) => {
               const d = ITEMS[inst.itemId];
-              return `<button class="droppable${inst.wield ? ' wielded' : ''}" data-action="m-wield" data-arg="${inst.uid}"
-                title="${inst.wield ? 'wielded — click to sheathe' : 'stored — click to wield'}">
-                ${art(d.art, 'art-sm')}<span>${d.name}</span><small class="hint">${inst.wield ? '⚔ wielded' : 'sheathed — no cards'}</small></button>`;
+              const equipped = inst.grid === 'equip';
+              return `<button class="droppable${equipped ? ' wielded' : ''}" ${equipped ? '' : `data-action="m-equip" data-arg="${inst.uid}"`}
+                title="${equipped ? 'equipped' : 'tap to equip — swaps with what you carry'}">
+                ${art(d.art, 'art-sm')}<span>${d.name}</span><small class="hint">${equipped ? '⚔ equipped' : 'tap to equip'}</small></button>`;
             })
             .join('')}</div></div>`
       : '';

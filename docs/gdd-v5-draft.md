@@ -333,9 +333,24 @@ This also re-frames the meta loop: a successful haul doesn't just buy permanent 
   wield it for the night, haul the Simple Sword home to sell.
 - **Weight still differentiates** a heavier wield: a Great Blade's big cards come with a heavier,
   darker night — picking it up is choosing a harder walk home.
-- *Implemented:* `ItemDef.weapon` flag, `ItemInstance.wield`, `reconcileWield`/`toggleWield` in
-  `state.ts`; `buildDeck` gates weapon cards on `wield`; wield/sheathe UI in town (toolbar) and on the
-  road (pack panel); grid markers for wielded vs. stored.
+- *Implemented & then superseded by §5.5:* the wield gate moved from an in-grid toggle to real
+  Equipment slots — equipping a weapon in Primary/Off-hand IS "wielding" it.
+
+### 5.5 The Equipment panel — gear lives outside the grid `[BUILT]`
+
+- Equipment sits in **four dedicated slots outside the packing grid: Primary Weapon · Off-hand
+  (weapon or shield) · Armor · Badge.** Only **slotted** gear grants its cards. This cleanly separates
+  **build** (Equipment) from **haul** (the grid is now purely loot, food, and utility like torch/runes).
+- **Weight still counts.** Equipped gear no longer eats grid *cells*, but its weight is still part of
+  your carried total — a Warhammer in the Primary slot still makes for a brutal night. (Design call,
+  2026-06-14: keeps the weight-vs-greed tension fully intact.)
+- **Drag & drop** in town: drag gear from the Stash into a slot (or slot→slot to swap); drag a slotted
+  item back to the Stash, or click it, to unequip. On the road, tapping a found piece field-equips it
+  (displacing the old one to the pack). Picked-up gear auto-equips into any empty slot.
+- *Implemented:* `EquipSlot` type, `grid: 'equip'` + `ItemInstance.slot`; `slotsFor`/`equipItem`/
+  `unequipItem`/`fieldEquip`/`reconcileEquip` in `state.ts`; `buildDeck` grants cards only for slotted
+  equipment; HTML5 DnD wired through `bindRoot`; Equipment panel in the village; field-equip strip on
+  the map; starting loadout pre-equipped. Utility gear (torch, runestones) stays in the grid.
 - Because a stored backup is pure weight, **carrying two weapons is itself a greed choice** — and the
   swap means a hard fight can *arm you* for the dark, exactly the "I earned this, now I'm ready"
   feeling you're after.

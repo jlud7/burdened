@@ -103,7 +103,7 @@ function enemyBox(i: number): string {
 
 /** in-combat pack strip: abandon things to shed weight NOW (eating/throwing are cards — §3) */
 function combatPack(): string {
-  const carriedItems = G.items.filter((i) => i.grid !== 'stash');
+  const carriedItems = G.items.filter((i) => i.grid === 'pack' || i.grid === 'mule');
   const rows = carriedItems
     .map((inst) => {
       const def = ITEMS[inst.itemId];

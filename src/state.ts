@@ -1,7 +1,7 @@
-import type { GameState, ItemInstance, Expedition, MapNode, NodeType, TimePhase, CombatCard, ConsumableStage, CardDef } from './types';
+import type { GameState, ItemInstance, Expedition, MapNode, NodeType, TimePhase, CombatCard, ConsumableStage, CardDef, EquipSlot } from './types';
 import {
   ITEMS, CARDS, SIDEKICKS, DESTINATIONS, BUILDINGS, BASE_DECK, DOG_CARDS,
-  PACK_GRID, MULE_GRID, MULE_CURSES, MAX_WIELD, RECHARGE_COST_PER,
+  PACK_GRID, MULE_GRID, MULE_CURSES, RECHARGE_COST_PER,
   MAX_WEIGHT, MULE_WEIGHT_BONUS, WEIGHT_TIERS, BURDEN_COPIES,
   CORRUPTION_NIGHT, TORCH_CORRUPTION_BONUS,
   RAID_CHANCE_PER_HEAT, RAID_CHANCE_CAP,
@@ -32,6 +32,14 @@ export function newGame(): GameState {
   for (const id of STARTING_STASH) {
     g.items.push({ uid: g.nextUid++, itemId: id, x: -1, y: -1, grid: 'stash' });
   }
+  // start with a loadout already equipped (sword / shield / badge) — gear sits in slots, not the grid
+  const equipStart = (itemId: string, slot: EquipSlot) => {
+    const it = g.items.find((i) => i.itemId === itemId);
+    if (it) { it.grid = 'equip'; it.slot = slot; }
+  };
+  equipStart('simple_sword', 'primary');
+  equipStart('worn_shield', 'offhand');
+  equipStart('pyro_badge', 'badge');
   return g;
 }
 
@@ -133,9 +141,9 @@ export function dims(inst: ItemInstance): { w: number; h: number } {
   return inst.rot ? { w: def.h, h: def.w } : { w: def.w, h: def.h };
 }
 
-/** the one badge currently carried, if any (one per run — GDD v3 §2) */
+/** the badge currently equipped, if any (one per run — GDD v3 §2) */
 export function carriedBadge(): ItemInstance | undefined {
-  return carried().find((i) => ITEMS[i.itemId].kind === 'badge');
+  return equippedInSlot('badge');
 }
 
 /** can `inst`'s item be placed with its top-left corner at (x, y) on `grid`? */
@@ -171,7 +179,7 @@ export function rotate(inst: ItemInstance): boolean {
   const def = ITEMS[inst.itemId];
   if (def.w === def.h) return false;
   inst.rot = !inst.rot;
-  if (inst.grid !== 'stash' && !fits(inst.grid, inst, inst.x, inst.y)) {
+  if ((inst.grid === 'pack' || inst.grid === 'mule') && !fits(inst.grid, inst, inst.x, inst.y)) {
     inst.rot = !inst.rot; // no room to swing it around here
     return false;
   }
@@ -183,7 +191,7 @@ export function unequip(inst: ItemInstance) {
   inst.x = -1;
   inst.y = -1;
   inst.rot = false;
-  inst.wield = false; // a sheathed weapon can't be wielded
+  inst.slot = undefined; // leaving the pack also empties any equip slot
 }
 
 // ---------- wielded weapons: only a wielded weapon grants its cards (GDD v5 §5.3) ----------
@@ -224,37 +232,71 @@ export function rechargeRune(uid: number): boolean {
   return true;
 }
 
-/** carried weapons currently wielded (primary + secondary) */
-export function wieldedWeapons(): ItemInstance[] {
-  return carried().filter((i) => isWeapon(i.itemId) && i.wield);
+// ---------- Equipment slots: gear lives outside the packing grid (GDD v5 §5.5) ----------
+
+/** the four equip slots, in display order */
+export const EQUIP_SLOTS: EquipSlot[] = ['primary', 'offhand', 'armor', 'badge'];
+
+/** which equip slots an item is eligible for (empty = it's not equipment) */
+export function slotsFor(itemId: string): EquipSlot[] {
+  const def = ITEMS[itemId];
+  if (def.kind === 'badge') return ['badge'];
+  if (def.weapon) return ['primary', 'offhand'];
+  if (def.equip === 'offhand') return ['offhand'];
+  if (def.equip === 'armor') return ['armor'];
+  return [];
 }
 
-/**
- * Keep wield state legal: nothing stashed/non-weapon stays wielded, and free wield slots
- * auto-fill from carried weapons so a packed sword is wielded by default (no silent dead weapon).
- */
-export function reconcileWield() {
-  for (const i of G.items) if (i.wield && (i.grid === 'stash' || !isWeapon(i.itemId))) i.wield = false;
-  const weapons = carried().filter((i) => isWeapon(i.itemId));
-  let n = weapons.filter((w) => w.wield).length;
-  for (const w of weapons) {
-    if (n >= MAX_WIELD) break;
-    if (!w.wield) { w.wield = true; n++; }
-  }
+export function isEquipment(itemId: string): boolean {
+  return slotsFor(itemId).length > 0;
 }
 
-/** wield/sheathe a carried weapon; wielding when both slots are full sheathes the other (a swap) */
-export function toggleWield(uid: number): boolean {
+export function equippedInSlot(slot: EquipSlot): ItemInstance | undefined {
+  return G.items.find((i) => i.grid === 'equip' && i.slot === slot);
+}
+
+/** equip an item into a slot; the displaced occupant goes to the stash (town) or the pack (field) */
+export function equipItem(uid: number, slot: EquipSlot, displaceToPack = false): boolean {
   const inst = findItem(uid);
-  if (!inst || inst.grid === 'stash' || !isWeapon(inst.itemId)) return false;
-  if (inst.wield) {
-    inst.wield = false;
-  } else {
-    const held = wieldedWeapons();
-    if (held.length >= MAX_WIELD) held[0].wield = false; // make room — swap the older one out
-    inst.wield = true;
+  if (!inst || !slotsFor(inst.itemId).includes(slot)) return false;
+  const cur = equippedInSlot(slot);
+  if (cur && cur.uid !== inst.uid) {
+    if (displaceToPack) { cur.grid = 'stash'; cur.slot = undefined; autoPlace(cur); }
+    else unequip(cur);
   }
+  inst.grid = 'equip';
+  inst.slot = slot;
+  inst.x = -1; inst.y = -1; inst.rot = false;
   return true;
+}
+
+export function unequipItem(uid: number): boolean {
+  const inst = findItem(uid);
+  if (!inst || inst.grid !== 'equip') return false;
+  unequip(inst);
+  return true;
+}
+
+/** field-equip a carried/found item into its best slot (first empty, else displace to the pack) */
+export function fieldEquip(uid: number): boolean {
+  const inst = findItem(uid);
+  if (!inst) return false;
+  const slots = slotsFor(inst.itemId);
+  if (!slots.length || inst.grid === 'equip') return false;
+  const target = slots.find((s) => !equippedInSlot(s)) ?? slots[0];
+  return equipItem(uid, target, true);
+}
+
+/** keep slots legal, and fill any empty slot from carried gear (migration + auto-equip on pickup) */
+export function reconcileEquip() {
+  for (const i of G.items) {
+    if (i.grid === 'equip' && (i.slot == null || !slotsFor(i.itemId).includes(i.slot))) unequip(i);
+  }
+  for (const slot of EQUIP_SLOTS) {
+    if (equippedInSlot(slot)) continue;
+    const cand = G.items.find((i) => i.grid !== 'stash' && i.grid !== 'equip' && slotsFor(i.itemId).includes(slot));
+    if (cand) { cand.grid = 'equip'; cand.slot = slot; cand.x = -1; cand.y = -1; cand.rot = false; }
+  }
 }
 
 function carryGrids(): ('pack' | 'mule')[] {
@@ -460,17 +502,17 @@ export function buildItemCardDef(inst: ItemInstance): CardDef {
  * cards your current load injects. Raids swap burdens/hirelings for Town Cards.
  */
 export function buildDeck(forRaid = false): CombatCard[] {
-  reconcileWield(); // keep wield slots legal before reading them
+  reconcileEquip(); // keep equip slots legal before reading them
   const deck: CombatCard[] = [];
   // the naked base deck, run through the badge's transform
   const badge = carriedBadge();
   const transform = badge ? ITEMS[badge.itemId].badge?.transform ?? {} : {};
   for (const cid of BASE_DECK) pushCard(deck, transform[cid] ?? cid, badge?.uid);
-  // gear cards — weapons only while wielded (§5.3); plus every loot/crate/consumable as its own card (§3)
+  // gear cards — equipment only while slotted (§5.5); plus every loot/crate/consumable as its own card (§3)
   for (const inst of carried()) {
     const def = ITEMS[inst.itemId];
-    // weapons grant cards only while wielded (§5.3); runestones only while charged (§5.2)
-    const grantsCards = (!def.weapon || inst.wield) && hasCharge(inst);
+    // equipment (weapon/shield/armor) grants cards only when slotted; utility gear (runes) needs charge
+    const grantsCards = isEquipment(inst.itemId) ? inst.grid === 'equip' : hasCharge(inst);
     if (grantsCards) for (const cid of def.cards ?? []) pushCard(deck, cid, inst.uid);
     if (!forRaid && emitsItemCard(inst)) {
       buildItemCardDef(inst); // registers `item_<uid>` in DYNAMIC_CARDS

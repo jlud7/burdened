@@ -5,6 +5,9 @@ export type EnemyStatus = 'burn' | 'poison' | 'bleed' | 'blind' | 'weak';
 /** statuses the player can carry */
 export type PlayerStatus = 'sleep' | 'rooted' | 'corrosion';
 
+/** the four Equipment slots that sit outside the packing grid (GDD v5 §5.5) */
+export type EquipSlot = 'primary' | 'offhand' | 'armor' | 'badge';
+
 export interface CardDef {
   id: string;
   name: string;
@@ -78,8 +81,10 @@ export interface ItemDef {
   art: string;
   /** card ids granted while equipped (gear only) */
   cards?: string[];
-  /** a weapon: grants its cards only while wielded (primary/secondary slot), not when stored (GDD v5 §5.3) */
+  /** a weapon: grants its cards only while equipped in the Primary/Off-hand slot (GDD v5 §5.3/§5.5) */
   weapon?: boolean;
+  /** non-weapon equipment slot this item fills: a shield/off-hand, or body armor */
+  equip?: 'offhand' | 'armor';
   /** badge behavior (badge only — one badge per run) */
   badge?: BadgeDef;
   /** consumable: aging stages, indexed by age bracket */
@@ -116,15 +121,15 @@ export interface ItemInstance {
   itemId: string;
   x: number; // -1 when not placed
   y: number;
-  grid: 'pack' | 'mule' | 'stash';
+  grid: 'pack' | 'mule' | 'stash' | 'equip';
   /** rotated 90°: width and height swap */
   rot?: boolean;
   /** battles carried (aging consumables) */
   age?: number;
   /** cooked at a campfire (Hunk of Meat) */
   cooked?: boolean;
-  /** a weapon currently wielded (primary/secondary): only then does it grant its cards (GDD v5 §5.3) */
-  wield?: boolean;
+  /** the Equipment slot this item occupies when grid === 'equip' (GDD v5 §5.5) */
+  slot?: EquipSlot;
   /** runestone spell charges remaining (undefined = full); spent per cast, refilled at the village */
   charge?: number;
 }

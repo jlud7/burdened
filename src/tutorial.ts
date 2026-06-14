@@ -23,8 +23,8 @@ interface Tip { id: string; title: string; body: string; }
 
 const TIPS: Record<string, Tip> = {
   village: {
-    id: 'tip-village', title: 'Your gear is your deck',
-    body: 'Click an item in the Stash, then a slot in the Pack. Every weapon, shield and rune you carry adds its cards to your combat deck — no classes, just what you pack. Watch the card count under the grid.',
+    id: 'tip-village', title: 'Equip your build',
+    body: 'Drag gear from the Stash into the Equipment slots — a Primary weapon, an Off-hand (weapon or shield), Armor, and a Badge. Equipped gear adds its cards to your deck. Pack supplies (food, runes, loot) into the grid below. Everything you carry — equipped or packed — has weight.',
   },
   map: {
     id: 'tip-map', title: 'What you carry, you draw',

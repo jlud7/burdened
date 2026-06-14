@@ -1,6 +1,6 @@
 import { ITEMS, WEIGHT_TIERS } from './data';
 import type { ItemDef } from './types';
-import { G, gridSize, itemsOn, fits, findItem, dims, carriedWeight, weightCapacity, loadLabel, stageOf, displayName, cardDef, chargeOf } from './state';
+import { G, gridSize, itemsOn, fits, findItem, dims, carriedWeight, weightCapacity, loadLabel, stageOf, displayName, cardDef, chargeOf, isEquipment } from './state';
 import { art } from './art';
 
 // ---------- delegated actions ----------
@@ -28,6 +28,32 @@ export function bindRoot(root: HTMLElement) {
   });
   root.addEventListener('mouseout', (e) => {
     if ((e.target as HTMLElement).closest('[data-cell]')) clearPreview();
+  });
+  // ---- drag & drop for Equipment slots (GDD v5 §5.5) ----
+  root.addEventListener('dragstart', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-drag-uid]');
+    if (!el || !(e as DragEvent).dataTransfer) return;
+    (e as DragEvent).dataTransfer!.setData('text/plain', el.dataset.dragUid!);
+    (e as DragEvent).dataTransfer!.effectAllowed = 'move';
+    el.classList.add('dragging');
+  });
+  root.addEventListener('dragend', (e) => {
+    (e.target as HTMLElement).closest<HTMLElement>('[data-drag-uid]')?.classList.remove('dragging');
+  });
+  root.addEventListener('dragover', (e) => {
+    const zone = (e.target as HTMLElement).closest<HTMLElement>('[data-drop-slot],[data-drop-unequip]');
+    if (zone) { e.preventDefault(); zone.classList.add('drop-hover'); }
+  });
+  root.addEventListener('dragleave', (e) => {
+    (e.target as HTMLElement).closest<HTMLElement>('[data-drop-slot],[data-drop-unequip]')?.classList.remove('drop-hover');
+  });
+  root.addEventListener('drop', (e) => {
+    const uid = (e as DragEvent).dataTransfer?.getData('text/plain');
+    if (!uid) return;
+    const slotEl = (e.target as HTMLElement).closest<HTMLElement>('[data-drop-slot]');
+    const unEl = (e.target as HTMLElement).closest<HTMLElement>('[data-drop-unequip]');
+    if (slotEl) { e.preventDefault(); slotEl.classList.remove('drop-hover'); actions.get('equip-drop')?.(`${uid}:${slotEl.dataset.dropSlot}`, e); }
+    else if (unEl) { e.preventDefault(); unEl.classList.remove('drop-hover'); actions.get('unequip-drop')?.(uid, e); }
   });
 }
 
@@ -89,14 +115,15 @@ export function renderGrid(
     const clickable = opts.itemAction && (!opts.itemActionDroppableOnly || droppableKind);
     const act = clickable ? `data-action="${opts.itemAction}" data-arg="${inst.uid}"` : '';
     const stage = stageOf(inst);
-    const wieldTip = def.weapon ? (inst.wield ? ' — wielded' : ' — stored (no cards until wielded)') : '';
-    const tip = `${displayName(inst)} — ${stage ? stage.desc : def.desc} (⚖${def.weight})${wieldTip}`;
-    const cls = `grid-item ${def.kind}${inst.wield ? ' wielded' : ''}${opts.selectedUid === inst.uid ? ' selected' : ''}${clickable ? '' : ' static'}`;
-    const wieldPip = def.weapon ? `<span class="wield-pip" title="${inst.wield ? 'wielded' : 'stored — not granting cards'}">${inst.wield ? '⚔' : '🛇'}</span>` : '';
+    const isEquip = isEquipment(inst.itemId); // equipment in the grid is just a backup, granting nothing here
+    const equipTip = isEquip ? ' — backup; equip it in the Equipment panel for its cards' : '';
+    const tip = `${displayName(inst)} — ${stage ? stage.desc : def.desc} (⚖${def.weight})${equipTip}`;
+    const cls = `grid-item ${def.kind}${opts.selectedUid === inst.uid ? ' selected' : ''}${clickable ? '' : ' static'}`;
+    const equipPip = isEquip ? `<span class="wield-pip" title="not equipped — no cards here">🛇</span>` : '';
     const chargePip = def.charges != null ? `<span class="charge-pip${chargeOf(inst) <= 0 ? ' empty' : ''}" title="rune charges left">⚡${chargeOf(inst)}</span>` : '';
     items += `<div class="${cls}" ${act} title="${tip}"
       style="grid-column:${inst.x + 1} / span ${d.w};grid-row:${inst.y + 1} / span ${d.h}">
-      ${art(def.art)}<span class="wt-pip">${def.weight}</span>${wieldPip}${chargePip}</div>`;
+      ${art(def.art)}<span class="wt-pip">${def.weight}</span>${equipPip}${chargePip}</div>`;
   }
   return `<div class="grid grid-${grid}" style="--cols:${w};--rows:${h}">${cells}${items}</div>`;
 }
