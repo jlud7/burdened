@@ -1,6 +1,6 @@
 import { DESTINATIONS, SIDEKICKS, MULE_COST, ITEMS, ENEMIES } from './data';
 import {
-  G, generateExpedition, isNight, pick, rand, randRange, weightedPick, maybeCorrupt, extract,
+  G, generateExpedition, isNight, pick, rand, weightedPick, maybeCorrupt, extract,
   spawnItem, autoPlace, destroyItem, perish, save, nodeById, reachable,
   consume, healPlayer, ageConsumables, carried,
 } from './state';
@@ -112,11 +112,29 @@ function destDef() {
   return DESTINATIONS[G.expedition!.destId];
 }
 
+/**
+ * Day pack size, weighted so the early game isn't a coin-flip into a brutal triple (GDD v5 tuning):
+ * singles near the village, pairs grow with depth, and 3-enemy packs only appear once you're a couple
+ * nodes deep AND past your first run — and even then they ramp from rare to ~1-in-5.
+ */
+function dayPackSize(): number {
+  const exp = G.expedition!;
+  const node = currentNode()!;
+  const lastCol = Math.max(1, exp.cols - 1);
+  const depthPct = (node.col / lastCol) * 100; // 0 at the doorstep → 100 at the end
+  const roll = rand(100); // 0..99
+  const allowTriple = node.col >= 2 && G.runsCompleted >= 1;
+  const tripleChance = allowTriple ? Math.min(20, Math.max(0, depthPct - 25) * 0.4) : 0;
+  if (roll < tripleChance) return 3;
+  const doubleChance = 22 + depthPct * 0.45; // pairs get more common deeper in
+  return roll < tripleChance + doubleChance ? 2 : 1;
+}
+
 function fightNode(opts: { elite?: boolean; corrupted?: boolean } = {}) {
   const dest = destDef();
   const exp = G.expedition!;
   const node = currentNode()!;
-  // a pack of 1-3 enemies (GDD v4 §4.1 / §8.1) — elites and bosses come alone
+  // a pack of enemies (GDD v4 §4.1) — elites and bosses come alone
   let enemyIds: string[];
   if (opts.elite) {
     const boss = node.col === exp.cols - 1 && dest.finaleBoss ? dest.finaleBoss : pick(dest.elites);
@@ -125,7 +143,7 @@ function fightNode(opts: { elite?: boolean; corrupted?: boolean } = {}) {
     const count = 1 + rand(2); // 1-2 in the dark
     enemyIds = Array.from({ length: count }, () => pick(dest.nightEnemies));
   } else {
-    const count = randRange(1, 3); // day packs put real pressure on the loadout
+    const count = dayPackSize(); // weighted: gentle near home and early, packs build with depth
     enemyIds = Array.from({ length: count }, () => pick(dest.enemies));
   }
   startCombat(enemyIds, {
