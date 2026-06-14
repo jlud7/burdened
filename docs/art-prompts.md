@@ -36,5 +36,14 @@ so each entry is just the subject). This file is the human-readable **to-do** vi
 
 The new attack cards (Jab/Hack/Cleave/Crush) reuse existing card art for now — no generation needed.
 
+## Pending (defensive variety pass)
+
+| id | what | prompt (subject) |
+|----|------|------------------|
+| `item_spiked_shield` | Spiked Shield | A round wooden shield reinforced with iron bands and a ring of short sharp iron spikes around the rim, a metal boss at the center, facing forward. |
+| `item_leather_jerkin` | Leather Jerkin | A simple sleeveless brown leather jerkin (light body armor) with visible stitching and worn straps, laid flat and facing forward. |
+
+The new skill cards (Guard/Riposte) reuse existing card art for now.
+
 ## Done
 - The original 98 ids already have committed PNGs in `public/art/`.

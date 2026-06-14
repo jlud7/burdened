@@ -414,6 +414,8 @@ const ART: Record<string, string> = {
   item_shield: shield(C.wood),
   item_buckler: bucklerG,
   item_tower_shield: shield(C.steelDark),
+  item_spiked_shield: shield('#8a4438'),
+  item_leather_jerkin: shield(C.leather),
   item_hunter_badge: badge(bowBadge),
   item_deer_badge: badge(antlers),
   item_pyro_badge: badge(flameBadge),

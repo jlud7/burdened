@@ -111,5 +111,7 @@
   { "id": "item_dagger", "prompt": "A small rusty dagger with a worn leather-wrapped grip and a short pitted blade, lying flat." },
   { "id": "item_hatchet", "prompt": "A one-handed hatchet with a stout wooden haft and a single chipped iron axe head, lying flat." },
   { "id": "item_battle_axe", "prompt": "A two-handed battle axe with a long wooden haft and a broad curved double-bit steel head, lying flat." },
-  { "id": "item_warhammer", "prompt": "A heavy two-handed warhammer with a thick wooden haft and a massive blunt squared iron head, lying flat." }
+  { "id": "item_warhammer", "prompt": "A heavy two-handed warhammer with a thick wooden haft and a massive blunt squared iron head, lying flat." },
+  { "id": "item_spiked_shield", "prompt": "A round wooden shield reinforced with iron bands and a ring of short sharp iron spikes around the rim, a metal boss at the center, facing forward." },
+  { "id": "item_leather_jerkin", "prompt": "A simple sleeveless brown leather jerkin (light body armor) with visible stitching and worn straps, laid flat and facing forward." }
 ]
