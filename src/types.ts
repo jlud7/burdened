@@ -3,7 +3,7 @@ export type CardType = 'attack' | 'skill' | 'junk' | 'curse' | 'loot';
 /** statuses an enemy can carry (tick at the start of its action) */
 export type EnemyStatus = 'burn' | 'poison' | 'bleed' | 'blind' | 'weak';
 /** statuses the player can carry */
-export type PlayerStatus = 'sleep' | 'rooted' | 'corrosion';
+export type PlayerStatus = 'sleep' | 'rooted' | 'corrosion' | 'momentum';
 
 /** the four Equipment slots that sit outside the packing grid (GDD v5 §5.5) */
 export type EquipSlot = 'primary' | 'offhand' | 'armor' | 'badge';
@@ -43,6 +43,8 @@ export interface CardDef {
   item?: boolean;
   /** hits every living enemy, not just the focus (cleave weapons) */
   hitsAll?: boolean;
+  /** grants Momentum: +1 damage per stack on all your attacks, for the rest of the fight */
+  momentum?: number;
   /** while this card sits retained in hand, it drains this much energy each turn (Aching Back) */
   sapInHand?: number;
 }

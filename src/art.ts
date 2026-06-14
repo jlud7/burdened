@@ -419,6 +419,7 @@ const ART: Record<string, string> = {
   item_hatchet: clubG,
   item_battle_axe: clubG,
   item_warhammer: clubG,
+  item_reavers_axe: clubG,
   item_shield: shield(C.wood),
   item_buckler: bucklerG,
   item_tower_shield: shield(C.steelDark),

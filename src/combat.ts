@@ -311,7 +311,7 @@ export function playCard(uid: number) {
 
   if (def.damage) {
     lunge(document.getElementById('player-box'), 'down'); // you wind up and strike
-    let dmg = def.damage;
+    let dmg = def.damage + (c.playerStatuses.momentum ?? 0); // Momentum sharpens every blow
     if (def.arrow) {
       c.arrows++;
       const badge = carriedBadge();
@@ -334,6 +334,10 @@ export function playCard(uid: number) {
     floatText(document.getElementById('player-box'), `+${healed} hp`, 'ft-heal');
   }
   if (def.gainEnergy) c.energy += def.gainEnergy;
+  if (def.momentum) {
+    c.playerStatuses.momentum = (c.playerStatuses.momentum ?? 0) + def.momentum;
+    floatText(document.getElementById('player-box'), `+${def.momentum} momentum`, 'ft-status');
+  }
   if (def.weaken) addEnemyStatus(target, 'weak', def.weaken);
   if (def.burn) addEnemyStatus(target, 'burn', def.burn);
   if (def.poison) addEnemyStatus(target, 'poison', def.poison);

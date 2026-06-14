@@ -9,6 +9,8 @@ export const CARDS: Record<string, CardDef> = {
   firebolt: { id: 'firebolt', name: 'Firebolt', cost: 1, type: 'attack', damage: 3, burn: 1, desc: 'Deal 3 damage. Apply 1 Burn.', art: 'card_firebolt' },
   shoot_arrow: { id: 'shoot_arrow', name: 'Shoot Arrow', cost: 1, type: 'attack', damage: 4, arrow: true, desc: 'Deal 4 damage. Every 3rd arrow crits.', art: 'card_shoot_arrow' },
   hex_bolt: { id: 'hex_bolt', name: 'Hex Bolt', cost: 1, type: 'attack', damage: 3, weaken: 2, desc: 'Deal 3 damage. Weaken the enemy’s next attack by 2.', art: 'card_firebolt' },
+  rally: { id: 'rally', name: 'Rally', cost: 1, type: 'skill', momentum: 2, desc: 'Gain 2 Momentum (+1 damage per stack on attacks, all fight).', art: 'card_brace' },
+  reaving_blow: { id: 'reaving_blow', name: 'Reaving Blow', cost: 1, type: 'attack', damage: 6, momentum: 1, desc: 'Deal 6 damage. Gain 1 Momentum — it feeds on itself.', art: 'card_strike' },
   // ---- gear cards ----
   strike: { id: 'strike', name: 'Strike', cost: 1, type: 'attack', damage: 6, desc: 'Deal 6 damage.', art: 'card_strike' },
   heavy_strike: { id: 'heavy_strike', name: 'Heavy Strike', cost: 1, type: 'attack', damage: 9, desc: 'Deal 9 damage.', art: 'card_heavy_strike' },
@@ -63,6 +65,7 @@ export const ITEMS: Record<string, ItemDef> = {
   hatchet: { id: 'hatchet', name: 'Hatchet', kind: 'gear', weapon: true, w: 1, h: 2, weight: 5, value: 14, cards: ['hack', 'hack'], desc: 'Weapon (bleed). Wield for 2× Hack — 5 damage and 2 Bleed.', art: 'item_hatchet' },
   battle_axe: { id: 'battle_axe', name: 'Battle Axe', kind: 'gear', weapon: true, w: 1, h: 3, weight: 11, value: 26, cards: ['cleave', 'cleave'], desc: 'Weapon (cleave). Wield for 2× Cleave — 8 damage to every enemy.', art: 'item_battle_axe' },
   warhammer: { id: 'warhammer', name: 'Warhammer', kind: 'gear', weapon: true, w: 2, h: 3, weight: 14, value: 30, cards: ['crush', 'crush'], desc: 'Weapon (heavy). Wield for 2× Crush — 15 damage. The night will feel its weight.', art: 'item_warhammer' },
+  reavers_axe: { id: 'reavers_axe', name: "Reaver's Greataxe", kind: 'gear', weapon: true, w: 2, h: 3, weight: 13, value: 30, cards: ['reaving_blow', 'reaving_blow'], desc: 'Weapon (momentum). Wield for 2× Reaving Blow — 6 damage that builds Momentum with every swing, snowballing the longer a fight runs.', art: 'item_reavers_axe' },
   worn_shield: { id: 'worn_shield', name: 'Worn Shield', kind: 'gear', equip: 'offhand', w: 2, h: 2, weight: 8, value: 8, cards: ['defend', 'defend'], desc: 'Adds 2× Defend to your deck.', art: 'item_shield' },
   iron_buckler: { id: 'iron_buckler', name: 'Iron Buckler', kind: 'gear', equip: 'offhand', w: 2, h: 2, weight: 6, value: 14, cards: ['deflect', 'deflect'], desc: 'Adds 2× Deflect to your deck.', art: 'item_buckler' },
   tower_shield: { id: 'tower_shield', name: 'Tower Shield', kind: 'gear', equip: 'offhand', w: 2, h: 2, weight: 14, value: 18, cards: ['bulwark', 'bulwark'], desc: 'Adds 2× Bulwark to your deck.', art: 'item_tower_shield' },
@@ -351,6 +354,7 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
       { itemId: 'hatchet', weight: 1 },
       { itemId: 'battle_axe', weight: 1 },
       { itemId: 'warhammer', weight: 1 },
+      { itemId: 'reavers_axe', weight: 1 },
       { itemId: 'spiked_shield', weight: 1 },
     ],
     gatherTable: [

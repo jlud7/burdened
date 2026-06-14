@@ -192,6 +192,7 @@ const STATUS_INFO: Record<string, { icon: string; tip: string }> = {
   sleep: { icon: '💤', tip: 'Drowsy: you start next turn with less energy.' },
   rooted: { icon: '🌿', tip: 'Rooted: you draw fewer cards next turn.' },
   corrosion: { icon: '🧪', tip: 'Corrosion: your Block gains are halved. Fades each turn.' },
+  momentum: { icon: '💪', tip: 'Momentum: +1 damage per stack on your attacks. Lasts the whole fight.' },
 };
 
 export function statusChips(statuses: Partial<Record<string, number>>): string {
