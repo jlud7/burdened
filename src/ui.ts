@@ -89,11 +89,13 @@ export function renderGrid(
     const clickable = opts.itemAction && (!opts.itemActionDroppableOnly || droppableKind);
     const act = clickable ? `data-action="${opts.itemAction}" data-arg="${inst.uid}"` : '';
     const stage = stageOf(inst);
-    const tip = `${displayName(inst)} — ${stage ? stage.desc : def.desc} (⚖${def.weight})`;
-    const cls = `grid-item ${def.kind}${opts.selectedUid === inst.uid ? ' selected' : ''}${clickable ? '' : ' static'}`;
+    const wieldTip = def.weapon ? (inst.wield ? ' — wielded' : ' — stored (no cards until wielded)') : '';
+    const tip = `${displayName(inst)} — ${stage ? stage.desc : def.desc} (⚖${def.weight})${wieldTip}`;
+    const cls = `grid-item ${def.kind}${inst.wield ? ' wielded' : ''}${opts.selectedUid === inst.uid ? ' selected' : ''}${clickable ? '' : ' static'}`;
+    const wieldPip = def.weapon ? `<span class="wield-pip" title="${inst.wield ? 'wielded' : 'stored — not granting cards'}">${inst.wield ? '⚔' : '🛇'}</span>` : '';
     items += `<div class="${cls}" ${act} title="${tip}"
       style="grid-column:${inst.x + 1} / span ${d.w};grid-row:${inst.y + 1} / span ${d.h}">
-      ${art(def.art)}<span class="wt-pip">${def.weight}</span></div>`;
+      ${art(def.art)}<span class="wt-pip">${def.weight}</span>${wieldPip}</div>`;
   }
   return `<div class="grid grid-${grid}" style="--cols:${w};--rows:${h}">${cells}${items}</div>`;
 }

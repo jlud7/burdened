@@ -48,9 +48,9 @@ export const BASE_DECK = ['bash', 'bash', 'block', 'block', 'focus', 'focus'];
 
 export const ITEMS: Record<string, ItemDef> = {
   // ---- gear ----
-  simple_sword: { id: 'simple_sword', name: 'Simple Sword', kind: 'gear', w: 1, h: 3, weight: 6, value: 8, cards: ['strike', 'strike', 'strike'], desc: 'Adds 3× Strike to your deck.', art: 'item_sword' },
-  iron_sword: { id: 'iron_sword', name: 'Iron Sword', kind: 'gear', w: 1, h: 3, weight: 9, value: 20, cards: ['heavy_strike', 'heavy_strike', 'heavy_strike'], desc: 'Adds 3× Heavy Strike to your deck.', art: 'item_iron_sword' },
-  goblin_club: { id: 'goblin_club', name: 'Goblin Club', kind: 'gear', w: 1, h: 2, weight: 5, value: 10, cards: ['smash', 'smash'], desc: 'Crude but heavy. Adds 2× Smash to your deck.', art: 'item_club' },
+  simple_sword: { id: 'simple_sword', name: 'Simple Sword', kind: 'gear', weapon: true, w: 1, h: 3, weight: 6, value: 8, cards: ['strike', 'strike', 'strike'], desc: 'Weapon. Wield it for 3× Strike. Stored, it is just weight.', art: 'item_sword' },
+  iron_sword: { id: 'iron_sword', name: 'Iron Sword', kind: 'gear', weapon: true, w: 1, h: 3, weight: 9, value: 20, cards: ['heavy_strike', 'heavy_strike', 'heavy_strike'], desc: 'Weapon. Wield it for 3× Heavy Strike. Stored, it is just weight.', art: 'item_iron_sword' },
+  goblin_club: { id: 'goblin_club', name: 'Goblin Club', kind: 'gear', weapon: true, w: 1, h: 2, weight: 5, value: 10, cards: ['smash', 'smash'], desc: 'Weapon. Wield it for 2× Smash. Crude but heavy.', art: 'item_club' },
   worn_shield: { id: 'worn_shield', name: 'Worn Shield', kind: 'gear', w: 2, h: 2, weight: 8, value: 8, cards: ['defend', 'defend'], desc: 'Adds 2× Defend to your deck.', art: 'item_shield' },
   iron_buckler: { id: 'iron_buckler', name: 'Iron Buckler', kind: 'gear', w: 2, h: 2, weight: 6, value: 14, cards: ['deflect', 'deflect'], desc: 'Adds 2× Deflect to your deck.', art: 'item_buckler' },
   tower_shield: { id: 'tower_shield', name: 'Tower Shield', kind: 'gear', w: 2, h: 2, weight: 14, value: 18, cards: ['bulwark', 'bulwark'], desc: 'Adds 2× Bulwark to your deck.', art: 'item_tower_shield' },
@@ -189,6 +189,8 @@ export const DOG_HP = 18;
 
 export const MULE_COST = 6;
 export const MULE_CURSES = 2; // Cower in Fear cards while hired
+/** weapons you can wield at once: a primary and a secondary (GDD v5 §5.3) */
+export const MAX_WIELD = 2;
 export const MULE_GRID = { w: 3, h: 3 };
 export const PACK_GRID = { w: 5, h: 4 };
 

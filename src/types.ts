@@ -76,6 +76,8 @@ export interface ItemDef {
   art: string;
   /** card ids granted while equipped (gear only) */
   cards?: string[];
+  /** a weapon: grants its cards only while wielded (primary/secondary slot), not when stored (GDD v5 §5.3) */
+  weapon?: boolean;
   /** badge behavior (badge only — one badge per run) */
   badge?: BadgeDef;
   /** consumable: aging stages, indexed by age bracket */
@@ -117,6 +119,8 @@ export interface ItemInstance {
   age?: number;
   /** cooked at a campfire (Hunk of Meat) */
   cooked?: boolean;
+  /** a weapon currently wielded (primary/secondary): only then does it grant its cards (GDD v5 §5.3) */
+  wield?: boolean;
 }
 
 /** one move in an enemy's repeating pattern */

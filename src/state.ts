@@ -1,7 +1,7 @@
 import type { GameState, ItemInstance, Expedition, MapNode, NodeType, TimePhase, CombatCard, ConsumableStage, CardDef } from './types';
 import {
   ITEMS, CARDS, SIDEKICKS, DESTINATIONS, BUILDINGS, BASE_DECK, DOG_CARDS,
-  PACK_GRID, MULE_GRID, MULE_CURSES,
+  PACK_GRID, MULE_GRID, MULE_CURSES, MAX_WIELD,
   MAX_WEIGHT, MULE_WEIGHT_BONUS, WEIGHT_TIERS, BURDEN_COPIES,
   CORRUPTION_NIGHT, TORCH_CORRUPTION_BONUS,
   RAID_CHANCE_PER_HEAT, RAID_CHANCE_CAP,
@@ -183,6 +183,46 @@ export function unequip(inst: ItemInstance) {
   inst.x = -1;
   inst.y = -1;
   inst.rot = false;
+  inst.wield = false; // a sheathed weapon can't be wielded
+}
+
+// ---------- wielded weapons: only a wielded weapon grants its cards (GDD v5 §5.3) ----------
+
+export function isWeapon(itemId: string): boolean {
+  return !!ITEMS[itemId].weapon;
+}
+
+/** carried weapons currently wielded (primary + secondary) */
+export function wieldedWeapons(): ItemInstance[] {
+  return carried().filter((i) => isWeapon(i.itemId) && i.wield);
+}
+
+/**
+ * Keep wield state legal: nothing stashed/non-weapon stays wielded, and free wield slots
+ * auto-fill from carried weapons so a packed sword is wielded by default (no silent dead weapon).
+ */
+export function reconcileWield() {
+  for (const i of G.items) if (i.wield && (i.grid === 'stash' || !isWeapon(i.itemId))) i.wield = false;
+  const weapons = carried().filter((i) => isWeapon(i.itemId));
+  let n = weapons.filter((w) => w.wield).length;
+  for (const w of weapons) {
+    if (n >= MAX_WIELD) break;
+    if (!w.wield) { w.wield = true; n++; }
+  }
+}
+
+/** wield/sheathe a carried weapon; wielding when both slots are full sheathes the other (a swap) */
+export function toggleWield(uid: number): boolean {
+  const inst = findItem(uid);
+  if (!inst || inst.grid === 'stash' || !isWeapon(inst.itemId)) return false;
+  if (inst.wield) {
+    inst.wield = false;
+  } else {
+    const held = wieldedWeapons();
+    if (held.length >= MAX_WIELD) held[0].wield = false; // make room — swap the older one out
+    inst.wield = true;
+  }
+  return true;
 }
 
 function carryGrids(): ('pack' | 'mule')[] {
@@ -386,15 +426,17 @@ export function buildItemCardDef(inst: ItemInstance): CardDef {
  * cards your current load injects. Raids swap burdens/hirelings for Town Cards.
  */
 export function buildDeck(forRaid = false): CombatCard[] {
+  reconcileWield(); // keep wield slots legal before reading them
   const deck: CombatCard[] = [];
   // the naked base deck, run through the badge's transform
   const badge = carriedBadge();
   const transform = badge ? ITEMS[badge.itemId].badge?.transform ?? {} : {};
   for (const cid of BASE_DECK) pushCard(deck, transform[cid] ?? cid, badge?.uid);
-  // gear cards — and, in the field, every loot/crate/consumable as its own item card (§3)
+  // gear cards — weapons only while wielded (§5.3); plus every loot/crate/consumable as its own card (§3)
   for (const inst of carried()) {
     const def = ITEMS[inst.itemId];
-    for (const cid of def.cards ?? []) pushCard(deck, cid, inst.uid);
+    const grantsCards = !def.weapon || inst.wield;
+    if (grantsCards) for (const cid of def.cards ?? []) pushCard(deck, cid, inst.uid);
     if (!forRaid && emitsItemCard(inst)) {
       buildItemCardDef(inst); // registers `item_<uid>` in DYNAMIC_CARDS
       pushCard(deck, 'item_' + inst.uid, inst.uid);

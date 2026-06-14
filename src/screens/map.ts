@@ -2,6 +2,7 @@ import { DESTINATIONS, ITEMS } from '../data';
 import {
   G, timePhase, corruptionChance, carryingLitTorch, deckBreakdown, buildDeck,
   findItem, nodeById, reachable, nodeKnown, stageOf, displayName, isBuilt,
+  carried, isWeapon, toggleWield,
 } from '../state';
 import {
   currentOffer, noteText, packOpen, togglePack,
@@ -40,6 +41,7 @@ action('m-camp-rest', () => campRest());
 action('m-camp-tend', () => campTendList());
 action('m-tend', (arg) => campTend(Number(arg)));
 action('m-pack', () => togglePack());
+action('m-wield', (arg) => { toggleWield(Number(arg)); rerender(); });
 action('m-deck', () => { deckOpen = !deckOpen; rerender(); });
 action('m-take', (arg) => takeLoot(Number(arg)));
 action('m-leave', (arg) => leaveLoot(Number(arg)));
@@ -295,9 +297,22 @@ export function renderMap(root: HTMLElement) {
         <button class="btn btn-warn btn-sm" data-action="m-drop-yes" data-arg="${pending.uid}">drop it</button>
         <button class="btn btn-ghost btn-sm" data-action="m-drop-no">keep it</button></div>`;
     }
+    const weapons = carried().filter((i) => isWeapon(i.itemId));
+    const wieldStrip = weapons.length
+      ? `<div class="wield-strip"><small class="hint">Weapons — wield up to 2 (only wielded ones grant cards; swap on a good find):</small>
+          <div class="droppables">${weapons
+            .map((inst) => {
+              const d = ITEMS[inst.itemId];
+              return `<button class="droppable${inst.wield ? ' wielded' : ''}" data-action="m-wield" data-arg="${inst.uid}"
+                title="${inst.wield ? 'wielded — click to sheathe' : 'stored — click to wield'}">
+                ${art(d.art, 'art-sm')}<span>${d.name}</span><small class="hint">${inst.wield ? '⚔ wielded' : 'sheathed — no cards'}</small></button>`;
+            })
+            .join('')}</div></div>`
+      : '';
     packHtml = `<div class="pack-panel"><h3>Your pack <span class="hint">— click loot or food to drop/eat it (gear stays with you)</span></h3>
       ${weightBar()}
       ${confirmStrip}
+      ${wieldStrip}
       ${renderGrid('pack', { itemAction: 'm-item', itemActionDroppableOnly: true, selectedUid: pendingDropUid })}
       ${exp.mule ? `<h3>Mule's pack</h3>${renderGrid('mule', { itemAction: 'm-item', itemActionDroppableOnly: true, selectedUid: pendingDropUid })}` : ''}
     </div>`;

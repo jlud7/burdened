@@ -2,7 +2,7 @@ import { ITEMS, SIDEKICKS, DESTINATIONS, BUILDINGS, MULE_COST, KENNEL_UPGRADE_ES
 import {
   G, itemsOn, findItem, place, unequip, rotate, repack, buildDeck, deckBreakdown,
   spawnItem, save, wipeSave, carriedBadge, openCrate, sellItem, isBuilt,
-  repairCost, repairBuilding, hasDog,
+  repairCost, repairBuilding, hasDog, toggleWield,
 } from '../state';
 import { embark } from '../expedition';
 import { action, renderGrid, renderDeckList, resourceBar, setPreviewUid, refreshPreview, weightBar } from '../ui';
@@ -72,6 +72,11 @@ action('v-stash-it', () => {
 
 action('v-tidy', () => {
   if (repack()) save();
+  rerender();
+});
+
+action('v-wield', (arg) => {
+  if (toggleWield(Number(arg))) save();
   rerender();
 });
 
@@ -236,9 +241,12 @@ export function renderVillage(root: HTMLElement) {
   let toolbar = '';
   if (selected) {
     const def = ITEMS[selected.itemId];
+    const canWield = def.weapon && selected.grid !== 'stash';
     toolbar = `<div class="pack-toolbar">
       <span class="hint">${def.name}${selected.rot ? ' (turned)' : ''}</span>
       ${def.w !== def.h ? `<button class="btn btn-sm" data-action="v-rotate">⟳ rotate <small>R</small></button>` : ''}
+      ${canWield ? `<button class="btn btn-sm${selected.wield ? ' btn-ghost' : ''}" data-action="v-wield" data-arg="${selected.uid}"
+        title="${selected.wield ? 'Sheathe it — stops granting cards' : 'Wield it (primary/secondary) — grants its cards'}">${selected.wield ? '⚔ sheathe' : '⚔ wield'}</button>` : ''}
       ${selected.grid !== 'stash' ? `<button class="btn btn-sm btn-ghost" data-action="v-stash-it">⤓ to stash</button>` : ''}
     </div>`;
   }

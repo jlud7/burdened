@@ -317,17 +317,25 @@ This also re-frames the meta loop: a successful haul doesn't just buy permanent 
   rationed burst, not a card you spam — and topping it up competes with the potion/companion budget.
   Finding a *charged* runestone mid-run is a genuine windfall.
 
-### 5.3 The Main Hand — wield one weapon, swap on a good find `[CHANGED v5 — realizes v4 §3.1]`
+### 5.3 Wielded weapons — primary & secondary, swap on a good find `[CHANGED v5 — realizes v4 §3.1]` `[BUILT]`
 
-- Exactly **one** weapon is **wielded** (the Main Hand), and it injects its **3 cards**. A weapon
-  merely **stored in the grid injects no cards** — it is dead weight you're hauling home to sell, or a
-  backup. (This is v4's Main-Hand design, finally made real and given UI.)
-- **Swap between nodes** (never mid-combat): on the map you can move a found weapon into the Main Hand,
-  bumping the old one to the grid. This is the **power-up-along-the-run** lever — find an Iron Sword at
-  dusk, wield it for the night, haul the Simple Sword home to sell.
-- Standardize main weapons toward **3 cards** so a swap is a clean archetype change (3× Strike → 3×
-  Heavy Strike). **Weight still differentiates**: the Great Blade's three big cards come with a
-  heavier, darker night — picking it up is choosing a harder walk home.
+- A weapon grants its cards **only while wielded.** You can wield up to **two** at once — a
+  **primary and a secondary** (`MAX_WIELD = 2`). A weapon merely **stored in the grid injects no
+  cards** — it's dead weight you're hauling home to sell, or a backup.
+- **Non-weapon gear is unchanged:** shields, runestones, charms still grant their cards from the grid
+  (and most things you pick up still become cards — §3). The wield gate is **weapons-specific**, per
+  the design call: equipped weapons grant cards, inventory weapons don't.
+- **Default wield:** carried weapons auto-fill free wield slots, so a packed sword works out of the
+  box (no silent dead weapon). The gate only bites once you carry a **third** weapon — the extra is
+  haul-weight until you swap.
+- **Swap between nodes** (never mid-combat) — and in town: wield a found weapon and the older one is
+  sheathed to make room. This is the **power-up-along-the-run** lever: find an Iron Sword at dusk,
+  wield it for the night, haul the Simple Sword home to sell.
+- **Weight still differentiates** a heavier wield: a Great Blade's big cards come with a heavier,
+  darker night — picking it up is choosing a harder walk home.
+- *Implemented:* `ItemDef.weapon` flag, `ItemInstance.wield`, `reconcileWield`/`toggleWield` in
+  `state.ts`; `buildDeck` gates weapon cards on `wield`; wield/sheathe UI in town (toolbar) and on the
+  road (pack panel); grid markers for wielded vs. stored.
 - Because a stored backup is pure weight, **carrying two weapons is itself a greed choice** — and the
   swap means a hard fight can *arm you* for the dark, exactly the "I earned this, now I'm ready"
   feeling you're after.
@@ -409,12 +417,12 @@ Unchanged in spirit; the bar moves because the mechanics do. After any `data.ts`
 
 ---
 
-## 8. Suggested build order `[roadmap — when greenlit]`
+## 8. Suggested build order `[roadmap — in progress]`
 
-1. **Item→card model + curses (§3.1–3.3, §4).** The headline fantasy: every item emits its card,
-   loot throws, food eats/rots, curses cripple. Mostly `data.ts`/`state.ts`/`combat.ts` and harness
-   work; the grid/packing code is untouched. Highest value, contained blast radius. Re-tune.
-2. **Main Hand + weapon swap (§5.3).** Small and self-contained; pairs naturally with the card model
+1. **✅ DONE — Item→card model + curses (§3.1–3.3, §4).** The headline fantasy: every item emits its
+   card, loot throws, food eats/rots, curses cripple. Built; grid/packing untouched. Harness
+   modeling + retune still pending (it remains a conservative floor).
+2. **✅ DONE — Wielded weapons + swap (§5.3).** Pairs naturally with the card model
    and immediately makes good weapon finds matter.
 3. **Commit-to-the-journey (§2.3).** Tiny: remove `turnBack`, gate nightfall to the pin. Do early so
    the harness models the real loop.
