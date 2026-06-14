@@ -363,7 +363,8 @@ body.phase-night .intent-aim { color: #e0a98f; }
 .card-cost span { transform: rotate(-45deg); font-weight: bold; font-size: 13px; color: #f3ead2; }
 .card-junk .card-cost { background: #9a958a; }
 
-@keyframes deal { from { transform: translateY(40px) rotate(4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* a quick fade only — the hand re-renders on every action, so a big slide-in here reads as jitter */
+@keyframes deal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* ---------- summary ---------- */
 

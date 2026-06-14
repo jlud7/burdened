@@ -4,6 +4,7 @@ import { playCard, endTurn, intent, setFocus, livingEnemyIdxs, combatConsume, co
 import { raidMeta } from '../raid';
 import { action, renderCard, hpBar, renderDeckList, statusChips, weightBar, itemChips } from '../ui';
 import { art } from '../art';
+import { flushFx } from '../fx';
 import { rerender } from '../router';
 import { timePill } from './map';
 import { tipBanner } from '../tutorial';
@@ -202,4 +203,6 @@ export function renderCombat(root: HTMLElement) {
       ${packOpenC && !c.raid ? combatPack() : ''}
       ${pileOpen ? `<div class="deck-list pile-list"><h3>${pileOpen} pile</h3>${renderDeckList(pileOpen === 'draw' ? c.draw : c.discard)}</div>` : ''}
     </main>`;
+
+  flushFx(); // now that the board is rebuilt, let the queued hit reactions play on it
 }

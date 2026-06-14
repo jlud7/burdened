@@ -31,6 +31,20 @@ export function flash(target: Element | null) {
   setTimeout(() => target.classList.remove('hit-flash'), 350);
 }
 
+/**
+ * Combat juice on combatant elements (shake/flash/lunge/flinch) must run AFTER the
+ * screen's full-innerHTML rerender, or the new DOM wipes it before it can paint.
+ * Call sites queue a closure; the combat screen flushes the queue once it has
+ * rebuilt, so the reaction lands on the fresh, persistent element.
+ */
+const fxQueue: Array<() => void> = [];
+export function queueFx(fn: () => void) { fxQueue.push(fn); }
+export function flushFx() {
+  const q = fxQueue.splice(0);
+  for (const fn of q) fn();
+}
+export function clearFx() { fxQueue.length = 0; }
+
 /** restart-safe class toggle for one-shot animations (class drives an .art-xl keyframe) */
 function oneShot(target: Element | null, cls: string, ms: number) {
   if (!target) return;
