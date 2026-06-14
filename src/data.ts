@@ -246,7 +246,7 @@ export const WEIGHT_TIERS: { at: number; cardId: string; label: string }[] = [
 ];
 export const BURDEN_COPIES = 2;
 
-export const CORRUPTION_NIGHT = 0.35; // fewer forced ambushes on the way home (was 0.45)
+export const CORRUPTION_NIGHT = 0.3; // fewer forced ambushes home — v5 curses/clutter already punish the loaded return (0.45 → 0.35 → 0.30)
 export const TORCH_CORRUPTION_BONUS = 0.12; // a lit torch matters more now
 export const NIGHT_MULT = 1.3; // night still bites, but isn't an instant wipe (was 1.4)
 
