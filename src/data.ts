@@ -31,6 +31,7 @@ export const CARDS: Record<string, CardDef> = {
   bite: { id: 'bite', name: 'Bite', cost: 1, type: 'attack', damage: 4, desc: 'The dog lunges. Deal 4 damage.', art: 'card_bite' },
   savage_bite: { id: 'savage_bite', name: 'Savage Bite', cost: 1, type: 'attack', damage: 5, bleed: 1, desc: 'Kennel-trained. Deal 5 damage, apply 1 Bleed.', art: 'card_savage_bite' },
   fetch: { id: 'fetch', name: 'Fetch', cost: 0, type: 'skill', draw: 2, desc: 'Good dog. Draw 2 cards.', art: 'card_fetch' },
+  flail: { id: 'flail', name: 'Wild Flail', cost: 1, type: 'attack', damage: 2, desc: 'The vagabond swings, all elbows. Deal 2 damage.', art: 'card_bash' },
   // ---- curses: the encumbrance system, now crippling (GDD v5 §4) ----
   sluggish: { id: 'sluggish', name: 'Aching Back', cost: 0, type: 'curse', unplayable: true, retain: true, sapInHand: 1, desc: 'Curse. Unplayable, Retain. Sits in hand — crowds out a draw and drains 1 Energy each turn.', art: 'card_sluggish' },
   heavily_encumbered: { id: 'heavily_encumbered', name: 'Dead Weight', cost: 0, type: 'curse', unplayable: true, retain: true, onDraw: 'sap', desc: 'Curse. Unplayable, Retain. When drawn: lose 2 Energy — and it lingers in hand.', art: 'card_heavy_enc' },
@@ -165,6 +166,16 @@ export const ENEMIES: Record<string, EnemyDef> = {
     id: 'acid_snail', name: 'Acid-Spitter Snail', hp: 16, art: 'enemy_acid_snail',
     pattern: [{ name: 'Acid Spit', attack: 4, status: 'corrosion', sValue: 2 }, { name: 'Ooze', attack: 5 }],
   },
+  // ---- player-like foes: people who want what you carry (GDD v5 §5.4) ----
+  cutpurse: {
+    id: 'cutpurse', name: 'Cutpurse', hp: 12, art: 'enemy_cutpurse',
+    pattern: [{ name: 'Snatch', attack: 3, pilfer: true }, { name: 'Quick Cut', attack: 5 }, { name: 'Vanish', block: 4 }],
+  },
+  deserter: {
+    id: 'deserter', name: 'Deserter', hp: 26, art: 'enemy_deserter',
+    pattern: [{ name: 'Raise Guard', block: 8 }, { name: 'Slash', attack: 9 }, { name: 'Desperate Cut', attack: 7 }],
+    drop: { itemId: 'goblin_club', chance: 0.5 },
+  },
   // ---- raiders (village raids) ----
   warboss: {
     id: 'warboss', name: 'Goblin Warboss', hp: 45, art: 'enemy_warboss', essence: 3,
@@ -172,10 +183,12 @@ export const ENEMIES: Record<string, EnemyDef> = {
   },
 };
 
+// cheap bodies → dear specialists (GDD v5 §5.1): coin is the prep constraint
 export const SIDEKICKS: Record<string, SidekickDef> = {
-  cleric: { id: 'cleric', name: 'Cleric', cost: 12, hp: 16, desc: '2× Minor Heal, 1× Smite', art: 'side_cleric', cards: ['minor_heal', 'minor_heal', 'smite'] },
-  soldier: { id: 'soldier', name: 'Soldier', cost: 10, hp: 24, desc: '2× Brace, 1× Shield Bash', art: 'side_soldier', cards: ['brace', 'brace', 'shield_bash'] },
-  hound: { id: 'hound', name: 'Hound', cost: 8, hp: 14, desc: '2× Bite, 1× Fetch', art: 'side_hound', cards: ['bite', 'bite', 'fetch'] },
+  vagabond: { id: 'vagabond', name: 'Vagabond', cost: 4, hp: 12, capacity: 25, desc: 'Hauls a loot bag (+25⚖ capacity). Feeble: 2× Wild Flail.', art: 'side_vagabond', cards: ['flail', 'flail'] },
+  hound: { id: 'hound', name: 'Hound', cost: 7, hp: 14, desc: '2× Bite, 1× Fetch', art: 'side_hound', cards: ['bite', 'bite', 'fetch'] },
+  cleric: { id: 'cleric', name: 'Cleric', cost: 14, hp: 16, desc: '2× Minor Heal, 1× Smite', art: 'side_cleric', cards: ['minor_heal', 'minor_heal', 'smite'] },
+  soldier: { id: 'soldier', name: 'Soldier', cost: 16, hp: 24, desc: '2× Brace, 1× Shield Bash', art: 'side_soldier', cards: ['brace', 'brace', 'shield_bash'] },
 };
 
 /** the kennel dog's cards by training level */
@@ -253,8 +266,8 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
     art: 'dest_woods',
     length: 5,
     weights: { combat: 3, gather: 4, event: 2, treasure: 1, campfire: 1 },
-    enemies: ['slime', 'wolf'],
-    nightEnemies: ['shade', 'night_stalker', 'wolf'],
+    enemies: ['slime', 'wolf', 'cutpurse'],
+    nightEnemies: ['shade', 'night_stalker', 'wolf', 'cutpurse'],
     elites: ['treant'],
     lootTable: [
       { itemId: 'coin_bag', weight: 4 },
@@ -281,8 +294,8 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
     length: 6,
     weights: { combat: 5, event: 2, treasure: 2, gather: 1, campfire: 1 },
     finale: 'elite',
-    enemies: ['goblin', 'red_goblin', 'slime'],
-    nightEnemies: ['shade', 'night_stalker', 'red_goblin'],
+    enemies: ['goblin', 'red_goblin', 'slime', 'cutpurse', 'deserter'],
+    nightEnemies: ['shade', 'night_stalker', 'red_goblin', 'deserter'],
     elites: ['brute'],
     lootTable: [
       { itemId: 'coin_bag', weight: 4 },

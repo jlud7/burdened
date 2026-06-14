@@ -375,6 +375,7 @@ const ART: Record<string, string> = {
   side_cleric: biped('#9a8f6a', C.skin, `<path d="M44 62 L56 62 M50 56 L50 72" stroke="${C.gold}" stroke-width="3.5"/>`),
   side_soldier: biped(C.steelDark, C.skin, `<rect x="30" y="58" width="10" height="14" rx="3" fill="${C.steel}" stroke="${C.ink}" stroke-width="2"/>`),
   side_hound: beast('#9a7b52'),
+  side_vagabond: biped('#7a6a4d', C.skin, `<path d="M34 60 L40 74 L46 60" stroke="${C.ink}" stroke-width="2" fill="none" opacity="0.5"/><rect x="58" y="60" width="12" height="14" rx="3" fill="${C.leather}" stroke="${C.ink}" stroke-width="2"/>`),
   mule: beast('#8d8378'),
 
   enemy_slime: blob(C.slime),
@@ -384,6 +385,8 @@ const ART: Record<string, string> = {
   enemy_shade: blob(C.night),
   enemy_stalker: beast('#3c4150'),
   enemy_brute: biped('#5d4a33', C.goblin),
+  enemy_cutpurse: biped('#4a4452', C.skin, `<rect x="30" y="30" width="40" height="9" rx="3" fill="${C.ink}" opacity="0.8"/><path d="M60 58 L72 62 L70 74 L58 70 Z" fill="${C.gold}" stroke="${C.ink}" stroke-width="1.5"/>`),
+  enemy_deserter: biped(C.steelDark, C.skin, `<rect x="28" y="56" width="11" height="16" rx="3" fill="${C.steel}" stroke="${C.ink}" stroke-width="2"/><path d="M60 56 L74 60 L70 88 L62 86 Z" fill="${C.leather}" stroke="${C.ink}" stroke-width="2"/>`),
   enemy_warboss: biped('#4a3328', C.goblin, `<path d="M30 18 L36 6 L42 16 M58 16 L64 6 L70 18" stroke="${C.steelDark}" stroke-width="3" fill="none"/>`),
   enemy_frog_soldier: frogG('#6b8a4e', `<rect x="38" y="52" width="24" height="8" rx="3" fill="${C.leather}" stroke="${C.ink}" stroke-width="2"/>`),
   enemy_hypno_toad: frogG('#7a6b8a', `<circle cx="34" cy="36" r="3" fill="${C.ink}"/><circle cx="66" cy="36" r="3" fill="${C.ink}"/>

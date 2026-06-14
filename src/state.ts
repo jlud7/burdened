@@ -324,7 +324,9 @@ export function carriedWeight(): number {
 }
 
 export function weightCapacity(): number {
-  return MAX_WEIGHT + (G.expedition?.mule ? MULE_WEIGHT_BONUS : 0);
+  const sk = G.expedition?.sidekickId;
+  const skCap = sk ? SIDEKICKS[sk].capacity ?? 0 : 0;
+  return MAX_WEIGHT + (G.expedition?.mule ? MULE_WEIGHT_BONUS : 0) + skCap;
 }
 
 /** crossed tiers, lightest first */

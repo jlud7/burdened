@@ -133,6 +133,8 @@ export interface EnemyMove {
   /** status applied to the player on this move */
   status?: PlayerStatus;
   sValue?: number;
+  /** a thief move: snatches one of your loot cards out of the fight (GDD v5 §3.4) */
+  pilfer?: boolean;
 }
 
 export interface EnemyDef {
@@ -156,6 +158,8 @@ export interface SidekickDef {
   /** combat HP when fielded as a unit (GDD v4 §7) */
   hp: number;
   cards: string[];
+  /** extra carrying capacity from a loot-hauler (the Vagabond's bag — GDD v5 §5.1) */
+  capacity?: number;
 }
 
 export type NodeType = 'combat' | 'elite' | 'gather' | 'event' | 'treasure' | 'campfire';

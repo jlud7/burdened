@@ -364,6 +364,24 @@ function incapacitate(c: CombatState) {
   // TODO (GDD v4 §4.3): also lose loot stored in the companion's own grid (mule/jar).
 }
 
+/** a thief snatches one of your loot cards out of the fight (GDD v5 §3.4); the item is kept,
+ * but you can't throw it this combat — it's in the thief's hands until the dust settles */
+function pilferLootCard(c: CombatState, i: number) {
+  const isLootCard = (p: CombatCard) => {
+    if (!p.defId.startsWith('item_') || p.sourceUid == null) return false;
+    const inst = findItem(p.sourceUid);
+    return !!inst && (ITEMS[inst.itemId].kind === 'loot' || ITEMS[inst.itemId].kind === 'crate');
+  };
+  for (const pile of [c.hand, c.draw, c.discard]) {
+    const idx = pile.findIndex(isLootCard);
+    if (idx < 0) continue;
+    const inst = findItem(pile[idx].sourceUid!);
+    pile.splice(idx, 1);
+    floatText(enemyEl(i), `snatches your ${inst ? ITEMS[inst.itemId].name.toLowerCase() : 'loot'}!`, 'ft-junk');
+    return;
+  }
+}
+
 function hitPlayer(c: CombatState, attack: number) {
   // Crushed leaves you exposed: +50% incoming until your next turn (GDD v5 §4)
   const incoming = c.vulnerable ? Math.ceil(attack * 1.5) : attack;
@@ -428,6 +446,7 @@ export function endTurn() {
       c.playerStatuses[move.status] = (c.playerStatuses[move.status] ?? 0) + (move.sValue ?? 1);
       floatText(document.getElementById('player-box'), `${move.name}: ${move.status}!`, 'ft-status');
     }
+    if (move.pilfer) pilferLootCard(c, i);
     e.statuses.weak = 0;
     e.patternIdx++;
 
