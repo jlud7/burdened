@@ -424,15 +424,22 @@ Unchanged in spirit; the bar moves because the mechanics do. After any `data.ts`
    modeling + retune still pending (it remains a conservative floor).
 2. **✅ DONE — Wielded weapons + swap (§5.3).** Pairs naturally with the card model
    and immediately makes good weapon finds matter.
-3. **Commit-to-the-journey (§2.3).** Tiny: remove `turnBack`, gate nightfall to the pin. Do early so
-   the harness models the real loop.
+3. **✅ DONE — Commit-to-the-journey + choose length (§2.3, a first cut of §2.4).** Removed early
+   `turnBack`; night falls only at the path's end. Added an embark **journey-length picker**
+   (Short / Standard / Long, relative to each zone's baseline, clamped 3–9 cols) so committing to the
+   road is the player's own greed call. Length currently = node count only; risk/reward *scaling*
+   (the full §2.4) is still the open question.
 4. **Prep economy (§5.1–5.2).** Companion cost ladder + the Vagabond; runestone charges + village
    recharge + rarity. The coin sinks that make stocking a budget. Re-tune the meta loop.
 5. **Player-like enemies (§5.4).** New humanoid foes with weapon/coin drops; the Cutpurse delivers
    pilfering (§3.4) at the same time.
-6. **Length as the dial (§2.4)** — pending the open-question sign-off. Per-run length + scaling.
+6. **Length *scaling* (§2.4)** — pending the open-question sign-off. Make a far pin out-reward AND
+   out-kill a near one (loot density + night length), beyond just node count.
 7. **The pin-drop overworld (§2.1–2.2).** The big UI lift: centered hub embark + radial render.
    Mechanically the same DAG, so it can land after the systems are proven on the existing track.
+
+Harness modeling of the v5 mechanics (item-card clutter, harsher curses, the wield cap) + a full
+retune is the cross-cutting task before steps 4–6 get balanced numbers.
 
 Re-run `npm run playtest` after each step.
 

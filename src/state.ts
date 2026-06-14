@@ -616,9 +616,18 @@ export function corruptionChance(): number {
 
 // ---------- expedition: branching node map (GDD v3 §4) ----------
 
-export function generateExpedition(destId: string, sidekickId: string | null, mule: boolean): Expedition {
+/** how far the player can choose to walk, around each zone's tuned baseline (GDD v5 §2.4) */
+export const MIN_COLS = 3;
+export const MAX_COLS = 9;
+
+export function generateExpedition(
+  destId: string,
+  sidekickId: string | null,
+  mule: boolean,
+  cols = DESTINATIONS[destId].length,
+): Expedition {
   const dest = DESTINATIONS[destId];
-  const cols = dest.length;
+  cols = Math.max(MIN_COLS, Math.min(MAX_COLS, cols));
   const entries = Object.entries(dest.weights) as [NodeType, number][];
   const rows: number[] = [];
   for (let c = 0; c < cols; c++) {

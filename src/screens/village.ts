@@ -15,6 +15,12 @@ let selectedUid: number | null = null;
 let destId = 'woods';
 let sidekickId: string | null = null;
 let mule = false;
+let journey: 'short' | 'standard' | 'long' = 'standard';
+const JOURNEY_OFFSET = { short: -2, standard: 0, long: 3 } as const;
+
+function journeyCols(id = destId, j = journey): number {
+  return Math.max(3, Math.min(9, DESTINATIONS[id].length + JOURNEY_OFFSET[j]));
+}
 let deckOpen = false;
 let pendingSellUid: number | null = null;
 let crateNote: string | null = null;
@@ -105,6 +111,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 action('v-dest', (arg) => { destId = arg; rerender(); });
+action('v-journey', (arg) => { journey = arg as typeof journey; rerender(); });
 action('v-side', (arg) => { sidekickId = sidekickId === arg ? null : arg || null; rerender(); });
 action('v-mule', () => { mule = !mule; rerender(); });
 action('v-deck', () => { deckOpen = !deckOpen; rerender(); });
@@ -181,7 +188,7 @@ action('v-embark', (_, ev) => {
   select(null);
   pendingSellUid = null;
   crateNote = null;
-  embark(destId, sidekickId, mule);
+  embark(destId, sidekickId, mule, journeyCols());
   rerender();
 });
 
@@ -291,6 +298,12 @@ export function renderVillage(root: HTMLElement) {
         ${art(d.art, 'art-sm')}<span><strong>${d.name}</strong><small>${d.desc}</small></span></button>`)
     .join('');
 
+  const journeyHtml = (['short', 'standard', 'long'] as const)
+    .map((j) => `<button class="chip${journey === j ? ' selected' : ''}" data-action="v-journey" data-arg="${j}"
+        title="A ${j} road — ${journeyCols(destId, j)} nodes deep. The farther you go, the more you can haul — and the longer the night home.">
+        ${j[0].toUpperCase() + j.slice(1)} <small>${journeyCols(destId, j)} deep</small></button>`)
+    .join('');
+
   const sideHtml = Object.values(SIDEKICKS)
     .filter((s) => !(s.id === 'hound' && hasDog())) // the kennel dog replaces the hired hound
     .map((s) => `<button class="chip${sidekickId === s.id ? ' selected' : ''}" data-action="v-side" data-arg="${s.id}"
@@ -332,6 +345,10 @@ export function renderVillage(root: HTMLElement) {
         <div class="buildings">${buildingsHtml}</div>
         <h2>Set Out</h2>
         <div class="dests">${destHtml}</div>
+        <div class="journey">
+          <small class="hint">How far? You can't turn back until you reach the end — night falls there.</small>
+          <div class="chips">${journeyHtml}</div>
+        </div>
         <div class="hire">
           <small class="hint">Hire a sidekick:</small>
           <div class="chips">${sideHtml}</div>

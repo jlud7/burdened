@@ -6,7 +6,7 @@ import {
 } from '../state';
 import {
   currentOffer, noteText, packOpen, togglePack,
-  moveTo, turnBack, stepHome, gatherHere, openTreasure, skipNode,
+  moveTo, stepHome, gatherHere, openTreasure, skipNode,
   investigate, currentEvent, chooseEvent,
   campRest, campTendList, campfireTending, tendable, campTend,
   takeLoot, leaveLoot, retryLoot, dropLoot, mapConsume, dropAndRetry,
@@ -19,19 +19,9 @@ import { tipBanner } from '../tutorial';
 import type { MapNode } from '../types';
 
 let deckOpen = false;
-let confirmTurnBack = false;
 
-action('m-go', (arg) => { confirmTurnBack = false; moveTo(Number(arg)); });
+action('m-go', (arg) => { moveTo(Number(arg)); });
 action('m-home', () => stepHome());
-action('m-turn-back', () => {
-  if (!confirmTurnBack) {
-    confirmTurnBack = true;
-    rerender();
-    return;
-  }
-  confirmTurnBack = false;
-  turnBack();
-});
 action('m-gather', () => gatherHere());
 action('m-treasure', () => openTreasure());
 action('m-skip', () => skipNode());
@@ -253,22 +243,17 @@ function nodePanel(): string {
     }
   }
 
-  // resolved (or village edge): travel guidance
+  // resolved (or village edge): travel guidance — no turning back until the path's end (§2.3)
   const corruptPct = Math.round(corruptionChance() * 100);
   const buttons: string[] = [];
-  if (!exp.returning && exp.pos >= 0) {
-    buttons.push(confirmTurnBack
-      ? `<button class="btn btn-warn confirm" data-action="m-turn-back">Turn back for good? <small>night falls — the road only goes home</small></button>`
-      : `<button class="btn btn-warn" data-action="m-turn-back">Turn back ← <small>night falls</small></button>`);
-  }
   if (exp.returning && exp.pos >= 0 && nodeById(exp.pos).col === 0) {
     buttons.push(`<button class="btn btn-big-step" data-action="m-home">Reach the village gate ⌂</button>`);
   }
   const hint = exp.returning
     ? `Pick your way home — each step risks corruption (${corruptPct}%/node).`
     : exp.pos === -1
-      ? 'Dawn. Pick your first step on the map above.'
-      : 'Pick a lit node on the map to press on.';
+      ? 'Dawn. Pick your first step. You chose this road — there is no turning back until its end.'
+      : 'Press on — the way only goes forward now. Night falls when you reach the end of the path.';
   return `<div class="encounter">
     ${noteText ? `<p class="note">${noteText}</p>` : `<p class="hint">${hint}</p>`}
     ${buttons.length ? `<div class="travel-btns">${buttons.join('')}</div>` : ''}</div>`;

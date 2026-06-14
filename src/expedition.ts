@@ -32,13 +32,13 @@ export function setNote(t: string | null) {
 
 // ---------- embark / movement ----------
 
-export function embark(destId: string, sidekickId: string | null, mule: boolean) {
+export function embark(destId: string, sidekickId: string | null, mule: boolean, cols?: number) {
   let cost = 0;
   if (sidekickId) cost += SIDEKICKS[sidekickId].cost;
   if (mule) cost += MULE_COST;
   if (G.resources.gold < cost) return;
   G.resources.gold -= cost;
-  G.expedition = generateExpedition(destId, sidekickId, mule);
+  G.expedition = generateExpedition(destId, sidekickId, mule, cols);
   currentOffer = null;
   noteText = null;
   packOpen = false;
@@ -94,13 +94,6 @@ function maybeNightfall() {
     exp.returning = true;
     noteText = 'This is as deep as the path goes. Night falls — time to carry it all home.';
   }
-}
-
-export function turnBack() {
-  const exp = G.expedition!;
-  exp.returning = true;
-  noteText = 'You turn for home, and the light dies behind you. Night falls.';
-  rerender();
 }
 
 /** the last step: from a first-column node into the village */
