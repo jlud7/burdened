@@ -120,7 +120,7 @@ Since the player now *chooses* the length, length should be the **core greed kno
 - **Reward scales with distance:** the richest loot tables, guaranteed treasure caches, and the
   **Apex Trophy** (v4 §8.2) live only at the far pins. A short pin is a safe, modest payday; a far
   pin is a fortune you may not survive carrying back.
-- Short floor and long ceiling are tuned by the harness (§6), same as zones are today.
+- Short floor and long ceiling are tuned by the harness (§7), same as zones are today.
 
 **Alternative (if rejected):** length is *pacing only* — node count changes, but per-zone
 difficulty/loot tables stay flat regardless of distance. Simpler, but it wastes the strongest new
@@ -186,7 +186,7 @@ Food and potions become cards too — and this is the example that crystallizes 
   Hunk of Meat still leaves a Sharp Bone, which injects its own attack card — already consistent
   with this model.
 - **Texture & tension:** your potion is only useful if you *draw* it. A well-provisioned bag is a
-  deck full of good-but-diluting cards. (Open question §8: do consumable cards get a Retain /
+  deck full of good-but-diluting cards. (Open question §9: do consumable cards get a Retain /
   always-castable treatment so healing isn't purely draw-luck, or is the draw the gate?)
 
 > Build notes.
@@ -255,16 +255,108 @@ in-combat decision, which is exactly where we want the greed knife.
 
 ---
 
-## 5. Ripple effects to plan for `[engineering]`
+## 5. Prep tension — the loadout economy `[NEW v5]`
 
-These systems all move when §2–§4 land. Calling them out so the build isn't surprised:
+The stocking-up screen should feel like a **budget, not a buffet.** Today you grab the best of
+everything and the best companion and walk out fully kitted. v5 makes **coin the master constraint
+at prep**: hiring a companion, recharging a runestone, restocking spent consumables, and repairing a
+raided building all draw from the same purse. You should leave town having made trade-offs —
+deliberately under-equipped on *some* axis — and that under-equipping is what the run is about.
+
+This also re-frames the meta loop: a successful haul doesn't just buy permanent buildings, it
+**refills the consumable/charge/hire budget** the next run spends. Greed pays for greed.
+
+### 5.1 Companions cost coin — cheap bodies to dear specialists `[CHANGED v5]`
+
+- Hiring is **per-run, paid in coin**, on a clear **cheap → expensive** ladder. The free Kennel dog
+  stays as the floor so a broke player still fields *something*.
+- Companions split along two axes — **combat strength** and **utility (loot-hauling / abilities)** —
+  and cost tracks both. You generally afford **one**, so the pick is a real fork.
+
+| id | name | hire | hp | role | cards / grid |
+|---|---|---|---|---|---|
+| `dog` | Kennel Dog | free | 18 | weak free body | 2× Bite (4), Fetch |
+| `vagabond` `[NEW]` | Vagabond | ~4g | 12 | **cheap loot-hauler** | small **2×2 bag grid**; 1× Flail (2) — feeble |
+| `hound` | Hound | ~8g | 14 | cheap aggression | 2× Bite (4), Fetch |
+| `cleric` | Cleric | ~14g | 16 | healer (dear) | 2× Minor Heal, Smite |
+| `soldier` | Soldier | ~16g | 24 | tank front-liner (dear) | 2× Brace, Shield Bash |
+| `mule` | Pack Mule | ~dear | 28 | premium hauler | +3×3 grid, +40 cap, the Cower curses |
+
+- The **Vagabond** is the headline add you described: a scrawny youth who lugs a loot bag (a small
+  companion-owned grid, so you carry *more*) but whose attacks are near-useless. Budget capacity, not
+  muscle.
+- Crucially, in the v5 card model **carrying capacity has a combat cost**: a hauler lets you grab more
+  loot, and more loot is **more clutter cards** in the fight (§3). So "hire the Vagabond, grab
+  everything" is not free power — you're trading a fighter for a fuller, more unwieldy deck. Capacity
+  vs. power vs. coin, all in one decision.
+- Companion-owned grids inherit v4 §4.3: if the companion is incapacitated mid-fight, **the loot in
+  its bag is lost.** A cheap hauler is also a cheap *liability*.
+
+### 5.2 Runestones — rare, and they run dry `[CHANGED v5]`
+
+- Runestones become **rare finds**, not cheap shop stock — pulled from elite/event/crate drops and
+  the occasional pricey special order, rather than sitting in the Apothecary's default inventory.
+- Each runestone holds **charges** (e.g. 3). Its spell card can be cast up to that many times across a
+  run; **each cast spends a charge.** At zero charges the runestone is **inert — it injects no card**
+  — until **recharged back at the village**, a **coin sink** (the second sink you asked for).
+- In the card model: a charged runestone injects its spell card; casting Exhausts the card for that
+  combat and decrements a charge; at 0 it stops injecting entirely. Recharge between runs.
+- Effect on prep & run: **magic is now metered and premium.** A fully-charged Fire Runestone is a
+  rationed burst, not a card you spam — and topping it up competes with the potion/companion budget.
+  Finding a *charged* runestone mid-run is a genuine windfall.
+
+### 5.3 The Main Hand — wield one weapon, swap on a good find `[CHANGED v5 — realizes v4 §3.1]`
+
+- Exactly **one** weapon is **wielded** (the Main Hand), and it injects its **3 cards**. A weapon
+  merely **stored in the grid injects no cards** — it is dead weight you're hauling home to sell, or a
+  backup. (This is v4's Main-Hand design, finally made real and given UI.)
+- **Swap between nodes** (never mid-combat): on the map you can move a found weapon into the Main Hand,
+  bumping the old one to the grid. This is the **power-up-along-the-run** lever — find an Iron Sword at
+  dusk, wield it for the night, haul the Simple Sword home to sell.
+- Standardize main weapons toward **3 cards** so a swap is a clean archetype change (3× Strike → 3×
+  Heavy Strike). **Weight still differentiates**: the Great Blade's three big cards come with a
+  heavier, darker night — picking it up is choosing a harder walk home.
+- Because a stored backup is pure weight, **carrying two weapons is itself a greed choice** — and the
+  swap means a hard fight can *arm you* for the dark, exactly the "I earned this, now I'm ready"
+  feeling you're after.
+
+### 5.4 Player-like enemies `[NEW v5]`
+
+Broaden the bestiary beyond monsters with **people who want what you have** — richer thematically and
+mechanically synergistic with everything above:
+
+| id | name | reads as | hook |
+|---|---|---|---|
+| `cutpurse` `[NEW]` | Cutpurse | nimble thief | low HP; **pilfers a loot card** (ties to §3.4) then flees — kill it to recover. |
+| `deserter` `[NEW]` | Deserter | ex-soldier | blocks then strikes; **drops a wieldable weapon/shield** (feeds the §5.3 swap). |
+| `highwayman` `[NEW]` | Highwayman | toll-taker | "pay gold or fight"; hits hard, drops coin. |
+| `rival` `[NEW]` | Rival Wanderer | a mirror of you | wields a weapon archetype, **carries loot**; drops gear + loot. |
+
+- They reinforce v5's themes: the Cutpurse *is* the pilfer-fear made flesh; the Deserter and Rival
+  feed the mid-run weapon upgrade; the road feels **populated**, not a monster gauntlet.
+- Humanoid foes can run the player's own systems (block, weapon patterns, even hurling loot), so they
+  read as "player-like," and their drops are a big part of the run's power-up economy.
+
+---
+
+## 6. Ripple effects to plan for `[engineering]`
+
+These systems all move when §2–§5 land. Calling them out so the build isn't surprised:
 
 - **`scripts/playtest.ts` (the harness is part of the spec).** It must learn the full **item→card**
   mapping (gear *plus* loot, crates, and aging consumables all emit cards), variable journey
   **length**, an AI that decides when to *throw* loot or *eat* a drawn consumable, the harsher
   **curse** effects, and pilfering attrition. The v4 balance curves (survival falls with greed;
   banked value climbs then turns over) are the targets, but **every number will shift** — re-tune
-  from scratch against §6.
+  from scratch against §7. It must also reflect the **prep budget** (§5): the AI should buy/recharge/
+  hire within a coin allowance, not assume a free full kit.
+- **Prep economy (§5).** `SidekickDef` gains a real `cost` ladder and a **Vagabond** with a small
+  companion-owned grid (re-using the v4 §4.3 "lose the bag if incapacitated" rule). Runestones gain
+  `ItemInstance.charges` + a **village recharge** action (coin sink) and move from shop stock to drop
+  pools. The **Main Hand** becomes a real equipped slot (`G.equipped.mainhand`): `buildDeck` grants
+  weapon cards **only** from it, stored weapons grant none, and `expedition.ts` gets a **swap-at-node**
+  action. New **player-like** `EnemyDef`s (Cutpurse/Deserter/Highwayman/Rival) with weapon/coin drops
+  and the pilfer flag.
 - **Deck/draw math is now the central tuning variable.** Gear + loot + consumables + crates + curses
   all add cards, so a fat bag is a fat, sometimes unwieldy deck. Revisit base-deck strength, hand
   size, and reshuffle so a *moderate* haul is tense-but-playable and only a *greedy* haul chokes you;
@@ -273,7 +365,7 @@ These systems all move when §2–§4 land. Calling them out so the build isn't 
 - **The in-combat pack panel is largely retired.** Eat / throw are cards now (§3.3), so
   `combatScreen.ts`'s `combatPack` shrinks or goes away. Keep a minimal non-card path to **drop
   weight** mid-fight if the harness shows players need to shed a curse tier they can't otherwise
-  reach (open question §8).
+  reach (open question §9).
 - **`buildDeck` / `types.ts` / `state.ts`.** New card types (`'loot'`, `'curse'`); loot/crate/
   consumable items all emit `sourceUid`-tagged cards; the item→card resolver reads the live stage;
   `ZoneDef` vs. per-run `length`; `Expedition.length`/`heading`.
@@ -288,7 +380,7 @@ These systems all move when §2–§4 land. Calling them out so the build isn't 
 
 ---
 
-## 6. Balance targets & the harness loop `[CORE — inherited from v4 §12]`
+## 7. Balance targets & the harness loop `[CORE — inherited from v4 §12]`
 
 Unchanged in spirit; the bar moves because the mechanics do. After any `data.ts` change, run
 `npm run playtest` and check:
@@ -305,23 +397,28 @@ Unchanged in spirit; the bar moves because the mechanics do. After any `data.ts`
 
 ---
 
-## 7. Suggested build order `[roadmap — when greenlit]`
+## 8. Suggested build order `[roadmap — when greenlit]`
 
 1. **Item→card model + curses (§3.1–3.3, §4).** The headline fantasy: every item emits its card,
    loot throws, food eats/rots, curses cripple. Mostly `data.ts`/`state.ts`/`combat.ts` and harness
    work; the grid/packing code is untouched. Highest value, contained blast radius. Re-tune.
-2. **Commit-to-the-journey (§2.3).** Tiny: remove `turnBack`, gate nightfall to the pin. Do early so
+2. **Main Hand + weapon swap (§5.3).** Small and self-contained; pairs naturally with the card model
+   and immediately makes good weapon finds matter.
+3. **Commit-to-the-journey (§2.3).** Tiny: remove `turnBack`, gate nightfall to the pin. Do early so
    the harness models the real loop.
-3. **Length as the dial (§2.4)** — pending the open-question sign-off. Per-run length + scaling.
-4. **The pin-drop overworld (§2.1–2.2).** The big UI lift: centered hub embark + radial render.
+4. **Prep economy (§5.1–5.2).** Companion cost ladder + the Vagabond; runestone charges + village
+   recharge + rarity. The coin sinks that make stocking a budget. Re-tune the meta loop.
+5. **Player-like enemies (§5.4).** New humanoid foes with weapon/coin drops; the Cutpurse delivers
+   pilfering (§3.4) at the same time.
+6. **Length as the dial (§2.4)** — pending the open-question sign-off. Per-run length + scaling.
+7. **The pin-drop overworld (§2.1–2.2).** The big UI lift: centered hub embark + radial render.
    Mechanically the same DAG, so it can land after the systems are proven on the existing track.
-5. **Pilfering (§3.4).** The most additive piece; ship once the item→card model feels good.
 
 Re-run `npm run playtest` after each step.
 
 ---
 
-## 8. Open questions for sign-off
+## 9. Open questions for sign-off
 
 1. **§2.4 — does journey length scale risk & reward, or is it pacing only?** (Recommended: scales.)
 2. **§3.2 — throw cost & damage curve.** Is `round(weight)` damage at 1 energy the right desperation
@@ -332,3 +429,9 @@ Re-run `npm run playtest` after each step.
 5. **Do crates throw like loot, or are they too unwieldy to hurl** (clutter-only, drop-to-shed)?
 6. **Does any of this retire the v4 weight bar UI,** or do we keep the bar *and* the cards as two
    readouts of the same greed?
+7. **§5.2 — runestone recharge currency:** pure coin (the sink you asked for), essence (ties to the
+   magic economy), or coin with an essence discount? And how many charges per stone?
+8. **§5.3 — do we standardize *all* main weapons to exactly 3 cards,** or let heavy weapons keep
+   fewer-but-bigger cards (e.g. Great Blade = 2× big) and only target ~3 as the norm?
+9. **§5.1 — is one companion per run the right cap,** or should deep-pocket runs field two (a fighter
+   *and* a hauler) as a late-meta luxury?
