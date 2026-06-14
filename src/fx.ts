@@ -45,6 +45,27 @@ export function flushFx() {
 }
 export function clearFx() { fxQueue.length = 0; }
 
+/**
+ * HP bars snap because the screen rebuilds (innerHTML) every render, destroying the
+ * fill element so its CSS width-transition never fires. We remember each keyed bar's
+ * last width and, post-render, set the fresh fill from old→new so it slides.
+ */
+const barWidths = new Map<string, number>();
+export function slideBars() {
+  document.querySelectorAll<HTMLElement>('.hp-fill[data-bar]').forEach((fill) => {
+    const key = fill.dataset.bar!;
+    const target = parseFloat(fill.style.width) || 0;
+    const prev = barWidths.get(key);
+    if (prev != null && prev !== target) {
+      fill.style.width = `${prev}%`;   // start where it was
+      void fill.offsetWidth;            // reflow so the next change transitions
+      fill.style.width = `${target}%`;  // …and slide to the new value
+    }
+    barWidths.set(key, target);
+  });
+}
+export function resetBars() { barWidths.clear(); }
+
 /** restart-safe class toggle for one-shot animations (class drives an .art-xl keyframe) */
 function oneShot(target: Element | null, cls: string, ms: number) {
   if (!target) return;

@@ -315,6 +315,9 @@ body.phase-night .intent-aim { color: #e0a98f; }
 .block-chip { font-weight: bold; font-size: 14px; color: var(--blue); }
 
 .hand-row { display: flex; align-items: center; gap: 14px; }
+/* the enemy is moving: hand is locked and dimmed until the turn resolves */
+.hand-row.resolving .hand, .hand-row.resolving .energy { opacity: 0.45; filter: grayscale(0.4); pointer-events: none; transition: opacity 0.2s ease; }
+.enemy-turn-note { font-style: italic; color: var(--ink-soft); font-size: 15px; align-self: center; }
 .energy {
   flex: none; width: 58px; height: 58px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #d9b65a, var(--gold) 60%, #8a6d1d);

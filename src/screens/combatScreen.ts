@@ -4,7 +4,7 @@ import { playCard, endTurn, intent, setFocus, livingEnemyIdxs, combatConsume, co
 import { raidMeta } from '../raid';
 import { action, renderCard, hpBar, renderDeckList, statusChips, weightBar, itemChips } from '../ui';
 import { art } from '../art';
-import { flushFx } from '../fx';
+import { flushFx, slideBars } from '../fx';
 import { rerender } from '../router';
 import { timePill } from './map';
 import { tipBanner } from '../tutorial';
@@ -95,7 +95,7 @@ function enemyBox(i: number): string {
   const tap = dead ? '' : `data-action="c-target" data-arg="${i}"`;
   return `<div class="combatant enemy${focused ? ' focused' : ''}${dead ? ' enemy-dead' : ''}" id="enemy-box-${i}" ${tap}>
     ${dead ? '' : intentHtml(i)}
-    ${hpBar(e.hp, e.maxHp, e.block)}
+    ${hpBar(e.hp, e.maxHp, e.block, 'enemy-' + i)}
     ${statusChips(e.statuses)}
     ${art(enemy.art, 'art-xl')}
     <div class="combatant-label">${enemy.name}</div>
@@ -152,7 +152,7 @@ export function renderCombat(root: HTMLElement) {
 
   const companionBox = comp
     ? `<div class="combatant companion-box${comp.alive ? '' : ' down'}" id="companion-box">
-        ${hpBar(comp.hp, comp.maxHp)}
+        ${hpBar(comp.hp, comp.maxHp, 0, 'companion')}
         ${art(comp.art, 'art-xl')}
         <div class="combatant-label">${comp.name}${comp.alive ? '' : ' — down'}</div>
       </div>`
@@ -174,7 +174,7 @@ export function renderCombat(root: HTMLElement) {
         <img class="battle-bg" src="art/${bg}.png" alt="" onerror="this.remove()"/>
         <div class="party">
           <div class="combatant" id="player-box">
-            ${hpBar(G.hp, G.maxHp, c.playerBlock)}
+            ${hpBar(G.hp, G.maxHp, c.playerBlock, 'player')}
             ${statusChips(c.playerStatuses)}
             <div class="duo">
               ${exp?.mule ? `<span class="mule-back" title="Pack Mule (cowering)">${art('mule', 'art-md')}</span>` : ''}
@@ -190,13 +190,13 @@ export function renderCombat(root: HTMLElement) {
       </div>
       ${c.over ? `<div class="victory">${c.raid ? 'The village holds!' : 'Victory!'}</div>` : ''}
       ${c.exhausted ? '<div class="exhausted-banner">Completely exhausted — you cannot play cards this turn.</div>' : ''}
-      <div class="hand-row">
+      <div class="hand-row${c.resolving ? ' resolving' : ''}">
         <div class="energy" id="energy-orb" title="Energy — cards cost this to play">${c.energy}/${c.maxEnergy}</div>
-        <div class="hand">${handHtml || '<span class="hint">No cards in hand.</span>'}</div>
+        <div class="hand">${c.resolving ? '<span class="enemy-turn-note">the enemy moves…</span>' : handHtml || '<span class="hint">No cards in hand.</span>'}</div>
         <div class="hand-side">
           <button class="pile-btn" data-action="c-pile" data-arg="draw" title="Draw pile">⬒ ${c.draw.length}</button>
           <button class="pile-btn" data-action="c-pile" data-arg="discard" title="Discard pile">⬓ ${c.discard.length}</button>
-          <button class="btn" data-action="c-end-turn" ${c.over ? 'disabled' : ''}>End Turn</button>
+          <button class="btn" data-action="c-end-turn" ${c.over || c.resolving ? 'disabled' : ''}>End Turn</button>
           <span class="kbd-hint">1–9 play · Tab target · E end turn</span>
         </div>
       </div>
@@ -204,5 +204,6 @@ export function renderCombat(root: HTMLElement) {
       ${pileOpen ? `<div class="deck-list pile-list"><h3>${pileOpen} pile</h3>${renderDeckList(pileOpen === 'draw' ? c.draw : c.discard)}</div>` : ''}
     </main>`;
 
+  slideBars(); // animate HP fills from their previous width
   flushFx(); // now that the board is rebuilt, let the queued hit reactions play on it
 }

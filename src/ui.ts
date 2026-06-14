@@ -243,9 +243,10 @@ export function resourceBar(): string {
     <span class="res res-essence" title="Magic essence — the Kennel trains with it">✦ ${r.essence}</span>`;
 }
 
-export function hpBar(hp: number, max: number, block = 0): string {
+export function hpBar(hp: number, max: number, block = 0, key?: string): string {
   const pct = Math.max(0, Math.round((hp / max) * 100));
   const blockChip = block > 0 ? `<span class="block-chip">🛡 ${block}</span>` : '';
-  return `<div class="hp-wrap"><div class="hp-bar"><div class="hp-fill" style="width:${pct}%"></div>
+  // data-bar lets the post-render slide animate the fill from its previous width (combat only)
+  return `<div class="hp-wrap"><div class="hp-bar"><div class="hp-fill"${key ? ` data-bar="${key}"` : ''} style="width:${pct}%"></div>
     <span class="hp-label">${hp}/${max}</span></div>${blockChip}</div>`;
 }

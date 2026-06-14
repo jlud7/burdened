@@ -5,7 +5,7 @@ import {
   carriedBadge, healPlayer, consume, requiredBurdens, hasDog, cardDef, findItem,
 } from './state';
 import { rerender } from './router';
-import { floatText, shake, flash, screenShake, lunge, flinch, queueFx, clearFx } from './fx';
+import { floatText, shake, flash, screenShake, lunge, flinch, queueFx, clearFx, resetBars } from './fx';
 
 let onWin: () => void = () => {};
 let onLose: (() => void) | null = null;
@@ -61,7 +61,7 @@ function rollTargets(c: CombatState) {
 }
 
 export function startCombat(enemyIds: string[], opts: CombatOpts) {
-  clearFx(); // no stale board reactions carried in from the last fight
+  clearFx(); resetBars(); // no stale board reactions or bar widths from the last fight
   const night = !opts.raid && isNight();
   onWin = opts.onWin;
   onLose = opts.onLose ?? null;
@@ -107,7 +107,7 @@ function ensureFocusAlive() {
 /** click an enemy to aim your single-target cards at it */
 export function setFocus(i: number) {
   const c = G.combat;
-  if (!c || c.over) return;
+  if (!c || c.over || c.resolving) return;
   if ((c.enemies[i]?.hp ?? 0) > 0) { c.focus = i; rerender(); }
 }
 
@@ -260,7 +260,7 @@ function resolveItemCard(card: CombatCard) {
 
 export function playCard(uid: number) {
   const c = G.combat!;
-  if (c.over) return;
+  if (c.over || c.resolving) return;
   const idx = c.hand.findIndex((h) => h.uid === uid);
   if (idx < 0) return;
   const card = c.hand[idx];
@@ -422,11 +422,18 @@ function hitPlayer(c: CombatState, attack: number) {
   }
 }
 
-export function endTurn() {
+/** a beat between enemy actions, so the turn reads as an exchange instead of one snap */
+const ENEMY_BEAT = 300;
+const beat = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
+
+export async function endTurn() {
   const c = G.combat!;
-  if (c.over) return;
+  if (c.over || c.resolving) return;
+  c.resolving = true; // lock the hand while the enemy moves
+  rerender();
 
   // damage-over-time bites every poisoned/burning enemy as the turn turns over
+  let anyDot = false;
   for (let i = 0; i < c.enemies.length; i++) {
     const e = c.enemies[i];
     if (e.hp <= 0) continue;
@@ -435,11 +442,13 @@ export function endTurn() {
       dealDamageTo(i, dot);
       if (e.statuses.burn) e.statuses.burn--;
       if (e.statuses.poison) e.statuses.poison--;
+      anyDot = true;
     }
   }
-  if (checkWin()) { rerender(); return; }
+  if (anyDot) { rerender(); await beat(ENEMY_BEAT); }
+  if (checkWin()) { c.resolving = false; rerender(); return; }
 
-  // each living enemy acts in order, at the Boy or the companion
+  // each living enemy acts in order, one beat at a time, at the Boy or the companion
   for (let i = 0; i < c.enemies.length; i++) {
     const e = c.enemies[i];
     if (e.hp <= 0) continue;
@@ -476,16 +485,21 @@ export function endTurn() {
     e.statuses.weak = 0;
     e.patternIdx++;
 
+    rerender();           // this enemy's blow lands — HP slides, the board reacts
+    await beat(ENEMY_BEAT);
+
     if (G.hp <= 0) {
+      c.resolving = false;
       if (onLose) onLose();
       else perish();
       rerender();
       return;
     }
   }
-  if (checkWin()) { rerender(); return; } // a bleed tick may have finished the last one
+  if (checkWin()) { c.resolving = false; rerender(); return; } // a bleed tick may have finished the last one
 
   // new player turn
+  c.resolving = false;
   rollTargets(c);
   c.playerBlock = 0;
   c.exhausted = false;
@@ -559,7 +573,7 @@ export function syncBurdens() {
 /** eat/drink/throw a consumable as a free action in combat */
 export function combatConsume(uid: number) {
   const c = G.combat!;
-  if (c.over) return;
+  if (c.over || c.resolving) return;
   const res = consume(uid, true);
   const box = document.getElementById('player-box');
   if (!res.ok) {
@@ -589,7 +603,7 @@ export function combatConsume(uid: number) {
 /** abandon loot mid-fight to shed weight — gone for good */
 export function combatDrop(uid: number) {
   const c = G.combat!;
-  if (c.over) return;
+  if (c.over || c.resolving) return;
   const inst = G.items.find((i) => i.uid === uid);
   if (!inst || inst.grid === 'stash') return;
   const kind = ITEMS[inst.itemId].kind;

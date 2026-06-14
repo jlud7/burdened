@@ -290,6 +290,8 @@ export interface CombatState {
   exhausted: boolean;
   /** Crushed also leaves you exposed: incoming damage +50% until your next turn (GDD v5 §4) */
   vulnerable: boolean;
+  /** the enemy turn is playing out beat-by-beat; input is locked until it finishes */
+  resolving?: boolean;
   /** village raid: remaining enemy waves after this one */
   waves?: string[];
   raid?: boolean;
