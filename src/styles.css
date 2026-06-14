@@ -612,6 +612,14 @@ body.phase-night .intent-aim { color: #e0a98f; }
 /* ---------- in-combat pack ---------- */
 
 .cpack { max-width: 560px; margin: 0 auto; }
+/* in combat the pack & pile are bottom-sheet overlays — they ride over the arena
+   instead of shoving it up the screen (console feel, not a stacked web panel) */
+.combat-main > .cpack, .combat-main > .pile-list {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: min(620px, 96vw); max-height: 70vh; overflow-y: auto; margin: 0;
+  z-index: 60; border-radius: 16px 16px 0 0; border-bottom: none;
+  box-shadow: 0 -12px 38px #00000066; padding-bottom: 16px;
+}
 .cpack-list { display: flex; flex-direction: column; gap: 5px; max-height: 230px; overflow-y: auto; }
 .cpack-item {
   display: flex; align-items: center; gap: 8px; text-align: left;
