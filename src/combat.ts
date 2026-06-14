@@ -318,7 +318,12 @@ export function playCard(uid: number) {
         floatText(enemyEl(target), 'CRIT!', 'ft-crit');
       }
     }
-    dealDamageTo(target, dmg);
+    if (def.hitsAll) {
+      // cleave: sweep every living enemy (great against day packs)
+      c.enemies.forEach((e, i) => { if (e.hp > 0) dealDamageTo(i, dmg); });
+    } else {
+      dealDamageTo(target, dmg);
+    }
   }
   if (def.block) gainBlock(def.block);
   if (def.heal) {

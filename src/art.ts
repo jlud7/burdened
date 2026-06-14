@@ -406,7 +406,11 @@ const ART: Record<string, string> = {
 
   item_sword: sword(C.steel),
   item_iron_sword: sword('#c4c0b4'),
+  item_dagger: sword('#9aa0a8'),
   item_club: clubG,
+  item_hatchet: clubG,
+  item_battle_axe: clubG,
+  item_warhammer: clubG,
   item_shield: shield(C.wood),
   item_buckler: bucklerG,
   item_tower_shield: shield(C.steelDark),

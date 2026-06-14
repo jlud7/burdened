@@ -38,6 +38,8 @@ export interface CardDef {
   exhaust?: boolean;
   /** a card templated live from a carried item instance (loot/crate/consumable — GDD v5 §3) */
   item?: boolean;
+  /** hits every living enemy, not just the focus (cleave weapons) */
+  hitsAll?: boolean;
   /** while this card sits retained in hand, it drains this much energy each turn (Aching Back) */
   sapInHand?: number;
 }

@@ -107,5 +107,9 @@
   { "id": "side_vagabond", "prompt": "A scrawny young vagabond in patched ragged brown clothes, an oversized worn satchel and a bulging loot sack slung over one shoulder, timid hopeful posture, gripping a crude wooden flail." },
   { "id": "enemy_cutpurse", "prompt": "A lean nimble thief in a dark hooded cloak with a cloth wrap across the eyes, crouched sneaking posture, a small bulging coin pouch and a short dagger at the belt." },
   { "id": "enemy_deserter", "prompt": "A weary deserter soldier in dented worn steel armor and a tattered cloak, holding a battered sword and a small round shield, grim tired stance." },
-  { "id": "card_flail", "alias": "card_bash" }
+  { "id": "card_flail", "alias": "card_bash" },
+  { "id": "item_dagger", "prompt": "A small rusty dagger with a worn leather-wrapped grip and a short pitted blade, lying flat." },
+  { "id": "item_hatchet", "prompt": "A one-handed hatchet with a stout wooden haft and a single chipped iron axe head, lying flat." },
+  { "id": "item_battle_axe", "prompt": "A two-handed battle axe with a long wooden haft and a broad curved double-bit steel head, lying flat." },
+  { "id": "item_warhammer", "prompt": "A heavy two-handed warhammer with a thick wooden haft and a massive blunt squared iron head, lying flat." }
 ]

@@ -12,6 +12,10 @@ export const CARDS: Record<string, CardDef> = {
   strike: { id: 'strike', name: 'Strike', cost: 1, type: 'attack', damage: 6, desc: 'Deal 6 damage.', art: 'card_strike' },
   heavy_strike: { id: 'heavy_strike', name: 'Heavy Strike', cost: 1, type: 'attack', damage: 9, desc: 'Deal 9 damage.', art: 'card_heavy_strike' },
   smash: { id: 'smash', name: 'Smash', cost: 2, type: 'attack', damage: 8, desc: 'Deal 8 damage.', art: 'card_smash' },
+  jab: { id: 'jab', name: 'Jab', cost: 0, type: 'attack', damage: 3, desc: 'Quick and free. Deal 3 damage.', art: 'card_strike' },
+  hack: { id: 'hack', name: 'Hack', cost: 1, type: 'attack', damage: 5, bleed: 2, desc: 'Deal 5 damage. Apply 2 Bleed.', art: 'card_savage_bite' },
+  cleave: { id: 'cleave', name: 'Cleave', cost: 2, type: 'attack', damage: 8, hitsAll: true, desc: 'Deal 8 damage to EVERY enemy.', art: 'card_hounds' },
+  crush: { id: 'crush', name: 'Crush', cost: 2, type: 'attack', damage: 15, desc: 'A ruinous blow. Deal 15 damage.', art: 'card_smash' },
   arrow: { id: 'arrow', name: 'Arrow Shot', cost: 1, type: 'attack', damage: 4, draw: 1, arrow: true, desc: 'Deal 4 damage. Draw 1 card.', art: 'card_arrow' },
   defend: { id: 'defend', name: 'Defend', cost: 1, type: 'skill', block: 5, desc: 'Gain 5 Block.', art: 'card_defend' },
   deflect: { id: 'deflect', name: 'Deflect', cost: 1, type: 'skill', block: 6, desc: 'Gain 6 Block.', art: 'card_deflect' },
@@ -52,6 +56,10 @@ export const ITEMS: Record<string, ItemDef> = {
   simple_sword: { id: 'simple_sword', name: 'Simple Sword', kind: 'gear', weapon: true, w: 1, h: 3, weight: 6, value: 8, cards: ['strike', 'strike', 'strike'], desc: 'Weapon. Wield it for 3× Strike. Stored, it is just weight.', art: 'item_sword' },
   iron_sword: { id: 'iron_sword', name: 'Iron Sword', kind: 'gear', weapon: true, w: 1, h: 3, weight: 9, value: 20, cards: ['heavy_strike', 'heavy_strike', 'heavy_strike'], desc: 'Weapon. Wield it for 3× Heavy Strike. Stored, it is just weight.', art: 'item_iron_sword' },
   goblin_club: { id: 'goblin_club', name: 'Goblin Club', kind: 'gear', weapon: true, w: 1, h: 2, weight: 5, value: 10, cards: ['smash', 'smash'], desc: 'Weapon. Wield it for 2× Smash. Crude but heavy.', art: 'item_club' },
+  rusty_dagger: { id: 'rusty_dagger', name: 'Rusty Dagger', kind: 'gear', weapon: true, w: 1, h: 2, weight: 2, value: 5, cards: ['jab', 'jab', 'jab'], desc: 'Weapon (light). Wield for 3× free Jab. Barely a burden.', art: 'item_dagger' },
+  hatchet: { id: 'hatchet', name: 'Hatchet', kind: 'gear', weapon: true, w: 1, h: 2, weight: 5, value: 14, cards: ['hack', 'hack'], desc: 'Weapon (bleed). Wield for 2× Hack — 5 damage and 2 Bleed.', art: 'item_hatchet' },
+  battle_axe: { id: 'battle_axe', name: 'Battle Axe', kind: 'gear', weapon: true, w: 1, h: 3, weight: 11, value: 26, cards: ['cleave', 'cleave'], desc: 'Weapon (cleave). Wield for 2× Cleave — 8 damage to every enemy.', art: 'item_battle_axe' },
+  warhammer: { id: 'warhammer', name: 'Warhammer', kind: 'gear', weapon: true, w: 2, h: 3, weight: 14, value: 30, cards: ['crush', 'crush'], desc: 'Weapon (heavy). Wield for 2× Crush — 15 damage. The night will feel its weight.', art: 'item_warhammer' },
   worn_shield: { id: 'worn_shield', name: 'Worn Shield', kind: 'gear', w: 2, h: 2, weight: 8, value: 8, cards: ['defend', 'defend'], desc: 'Adds 2× Defend to your deck.', art: 'item_shield' },
   iron_buckler: { id: 'iron_buckler', name: 'Iron Buckler', kind: 'gear', w: 2, h: 2, weight: 6, value: 14, cards: ['deflect', 'deflect'], desc: 'Adds 2× Deflect to your deck.', art: 'item_buckler' },
   tower_shield: { id: 'tower_shield', name: 'Tower Shield', kind: 'gear', w: 2, h: 2, weight: 14, value: 18, cards: ['bulwark', 'bulwark'], desc: 'Adds 2× Bulwark to your deck.', art: 'item_tower_shield' },
@@ -93,9 +101,9 @@ export const ITEMS: Record<string, ItemDef> = {
   treasure_chest: { id: 'treasure_chest', name: 'Treasure Chest', kind: 'crate', w: 3, h: 2, weight: 30, desc: 'Enormous. Does nothing but wait for extraction — and pay off.', art: 'item_chest' },
   // ---- loot (treasure is HEAVY — that's the whole tension) ----
   coin_bag: { id: 'coin_bag', name: 'Bag of Coins', kind: 'loot', w: 1, h: 1, weight: 6, gold: 15, desc: '15 gold — and the coins weigh on you.', art: 'item_coin_bag' },
-  chalice: { id: 'chalice', name: 'Golden Chalice', kind: 'loot', w: 1, h: 2, weight: 9, gold: 35, desc: '35 gold. Solid gold is solid weight.', art: 'item_chalice' },
-  small_chest: { id: 'small_chest', name: 'Small Chest', kind: 'loot', w: 2, h: 2, weight: 18, gold: 70, desc: '70 gold in loose valuables — a real haul to lug home.', art: 'item_small_chest' },
-  ancient_herbs: { id: 'ancient_herbs', name: 'Ancient Herbs', kind: 'loot', w: 1, h: 1, weight: 2, gold: 20, desc: '20 gold to the right buyer.', art: 'item_ancient_herbs' },
+  chalice: { id: 'chalice', name: 'Golden Chalice', kind: 'loot', w: 1, h: 2, weight: 9, gold: 28, desc: '28 gold. Solid gold is solid weight.', art: 'item_chalice' },
+  small_chest: { id: 'small_chest', name: 'Small Chest', kind: 'loot', w: 2, h: 2, weight: 18, gold: 55, desc: '55 gold in loose valuables — a real haul to lug home.', art: 'item_small_chest' },
+  ancient_herbs: { id: 'ancient_herbs', name: 'Ancient Herbs', kind: 'loot', w: 1, h: 1, weight: 2, gold: 12, desc: '12 gold to the right buyer — light and easy to pocket.', art: 'item_ancient_herbs' },
   wood_bundle: { id: 'wood_bundle', name: 'Wood Bundle', kind: 'loot', w: 2, h: 1, weight: 12, wood: 8, desc: '8 wood for the village. Bulky.', art: 'item_wood' },
   stone_block: { id: 'stone_block', name: 'Stone Block', kind: 'loot', w: 2, h: 1, weight: 16, stone: 6, desc: '6 stone for the village. Backbreaking.', art: 'item_stone' },
   essence_vial: { id: 'essence_vial', name: 'Vial of Essence', kind: 'loot', w: 1, h: 1, weight: 2, essence: 3, desc: '3 magic essence — the Kennel trains with it.', art: 'item_essence' },
@@ -174,7 +182,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   deserter: {
     id: 'deserter', name: 'Deserter', hp: 26, art: 'enemy_deserter',
     pattern: [{ name: 'Raise Guard', block: 8 }, { name: 'Slash', attack: 9 }, { name: 'Desperate Cut', attack: 7 }],
-    drop: { itemId: 'goblin_club', chance: 0.5 },
+    drop: { itemId: 'battle_axe', chance: 0.4 },
   },
   // ---- raiders (village raids) ----
   warboss: {
@@ -278,6 +286,7 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
       { itemId: 'apple', weight: 2 },
       { itemId: 'bread', weight: 1 },
       { itemId: 'small_chest', weight: 1 },
+      { itemId: 'rusty_dagger', weight: 1 },
     ],
     gatherTable: [
       { itemId: 'wood_bundle', weight: 4 },
@@ -305,6 +314,9 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
       { itemId: 'potion_minor', weight: 2 },
       { itemId: 'small_chest', weight: 1 },
       { itemId: 'ornate_box', weight: 1 },
+      { itemId: 'hatchet', weight: 1 },
+      { itemId: 'battle_axe', weight: 1 },
+      { itemId: 'warhammer', weight: 1 },
     ],
     gatherTable: [
       { itemId: 'stone_block', weight: 5 },
@@ -347,9 +359,10 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
 export const BUILDINGS: Record<string, BuildingDef> = {
   blacksmith: {
     id: 'blacksmith', name: 'Blacksmith', art: 'bld_blacksmith',
-    desc: 'Forges an Iron Sword and Tower Shield — and cracks open extracted Loot Crates.',
+    desc: 'Forges an Iron Sword and Tower Shield, sells Hatchets — and cracks open extracted Loot Crates.',
     costGold: 40, costWood: 15, costStone: 0,
     unlocks: ['iron_sword', 'tower_shield'],
+    shop: { itemId: 'hatchet', price: 22 },
     opensCrates: true,
     townCard: 'catapult',
   },

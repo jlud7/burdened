@@ -25,5 +25,16 @@ so each entry is just the subject). This file is the human-readable **to-do** vi
 
 `card_flail` reuses `card_bash` (alias — no generation needed).
 
+## Pending (weapon variety pass)
+
+| id | what | prompt (subject) |
+|----|------|------------------|
+| `item_dagger` | Rusty Dagger | A small rusty dagger with a worn leather-wrapped grip and a short pitted blade, lying flat. |
+| `item_hatchet` | Hatchet | A one-handed hatchet with a stout wooden haft and a single chipped iron axe head, lying flat. |
+| `item_battle_axe` | Battle Axe | A two-handed battle axe with a long wooden haft and a broad curved double-bit steel head, lying flat. |
+| `item_warhammer` | Warhammer | A heavy two-handed warhammer with a thick wooden haft and a massive blunt squared iron head, lying flat. |
+
+The new attack cards (Jab/Hack/Cleave/Crush) reuse existing card art for now — no generation needed.
+
 ## Done
 - The original 98 ids already have committed PNGs in `public/art/`.
