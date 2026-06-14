@@ -5,7 +5,7 @@ import {
   carriedBadge, healPlayer, consume, requiredBurdens, hasDog, cardDef, findItem,
 } from './state';
 import { rerender } from './router';
-import { floatText, shake, flash, screenShake } from './fx';
+import { floatText, shake, flash, screenShake, lunge, flinch } from './fx';
 
 let onWin: () => void = () => {};
 let onLose: (() => void) | null = null;
@@ -231,6 +231,7 @@ function resolveItemCard(card: CombatCard) {
     const def = ITEMS[inst.itemId];
     if (def.kind === 'loot' || def.kind === 'crate') {
       const dmg = Math.max(1, Math.round(def.weight));
+      lunge(playerBox, 'down'); // a heave toward the foe
       floatText(playerBox, `you hurl the ${def.name.toLowerCase()}!`, 'ft-dmg');
       dealDamageTo(c.focus, dmg);
       destroyItem(inst.uid);
@@ -309,6 +310,7 @@ export function playCard(uid: number) {
   if (!exhaustedCard) c.discard.push(card);
 
   if (def.damage) {
+    lunge(document.getElementById('player-box'), 'down'); // you wind up and strike
     let dmg = def.damage;
     if (def.arrow) {
       c.arrows++;
@@ -316,6 +318,7 @@ export function playCard(uid: number) {
       if (badge && ITEMS[badge.itemId].badge?.arrowCrit && c.arrows % 3 === 0) {
         dmg *= 2;
         floatText(enemyEl(target), 'CRIT!', 'ft-crit');
+        screenShake(); // crits land with weight
       }
     }
     if (def.hitsAll) {
@@ -363,6 +366,7 @@ function hitCompanion(c: CombatState, dmg: number) {
   if (!c.companion || !c.companion.alive) return;
   c.companion.hp = Math.max(0, c.companion.hp - dmg);
   screenShake();
+  flinch(document.getElementById('companion-box'));
   floatText(document.getElementById('companion-box'), `-${dmg}`, 'ft-dmg');
   if (c.companion.hp <= 0) incapacitate(c);
 }
@@ -407,6 +411,7 @@ function hitPlayer(c: CombatState, attack: number) {
   G.hp = Math.max(0, G.hp - through);
   if (through > 0) {
     screenShake();
+    flinch(document.getElementById('player-box'));
     floatText(document.getElementById('player-box'), `-${through}`, 'ft-dmg');
   } else {
     floatText(document.getElementById('player-box'), 'blocked!', 'ft-block');
@@ -449,6 +454,7 @@ export function endTurn() {
         e.statuses.blind!--;
         floatText(enemyEl(i), 'it strikes blindly — and misses!', 'ft-block');
       } else {
+        lunge(enemyEl(i), 'up'); // the enemy surges toward you
         const hits = move.hits ?? 1;
         const toCompanion = e.targetCompanion && !!c.companion?.alive;
         for (let h = 0; h < hits; h++) {
