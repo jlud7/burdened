@@ -674,4 +674,8 @@ body.phase-night .coach { background: #c9a23f2e; }
   .fan { margin: 3px; transform: none; }
   .fan:hover { transform: none; }
   .pile-btn { font-size: 12px; padding: 3px 8px; }
+
+  /* keep the Tetris pack inside even narrow (320px) screens */
+  .grid { grid-template-columns: repeat(var(--cols), 52px); grid-template-rows: repeat(var(--rows), 52px); padding: 6px; }
+  .grid-mule { grid-template-columns: repeat(var(--cols), 44px); grid-template-rows: repeat(var(--rows), 44px); }
 }
