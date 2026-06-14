@@ -473,6 +473,35 @@ body.phase-night .intent-aim { color: #e0a98f; }
 .dragging { opacity: 0.4; }
 [data-drop-unequip].drop-hover { outline: 2px dashed var(--green); outline-offset: 2px; }
 
+/* ---------- code-driven idle juice (GDD: juice over frame animation) ---------- */
+@keyframes idle-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-2.5px) scale(1.028); }
+}
+@keyframes idle-sway {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50%      { transform: translateY(-2px) rotate(1.2deg); }
+}
+@keyframes idle-bob-slow {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-1.5px) scale(1.015); }
+}
+/* combat characters breathe; staggered timing keeps the pack from pulsing in lockstep */
+.combatant .art-xl { animation: idle-breathe 2.8s ease-in-out infinite; transform-origin: center bottom; will-change: transform; }
+.enemies .combatant:nth-child(2) .art-xl { animation-duration: 3.2s; animation-delay: -0.7s; }
+.enemies .combatant:nth-child(3) .art-xl { animation-duration: 2.5s; animation-delay: -1.3s; }
+.enemies .combatant:nth-child(4) .art-xl { animation-duration: 3.0s; animation-delay: -0.4s; }
+#player-box .art-xl { animation-name: idle-sway; animation-duration: 3.4s; }
+.companion-box .art-xl { animation-duration: 2.6s; animation-delay: -0.9s; }
+/* the dead don't breathe */
+.enemy-dead .art-xl { animation: none; }
+/* the village stirs gently too */
+.building .art, .dest .art { animation: idle-bob-slow 4.2s ease-in-out infinite; transform-origin: center bottom; }
+.building:nth-child(even) .art { animation-duration: 4.8s; animation-delay: -1.5s; }
+@media (prefers-reduced-motion: reduce) {
+  .combatant .art-xl, .building .art, .dest .art { animation: none; }
+}
+
 /* ---------- statuses ---------- */
 
 .status-row { display: flex; gap: 4px; justify-content: center; min-height: 20px; margin: 2px 0; }
