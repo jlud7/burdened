@@ -22,8 +22,10 @@ the journey so greed is a commitment you make up front, not a safe loop you farm
 
 **Three changes define v5. Everything else inherits from v4 unless this doc says otherwise.**
 
-1. **Loot is physically in your deck.** A treasure you picked up shows up *as a card* in combat —
-   set down to fight, in the way, hurl-able in desperation at the cost of its value (§3).
+1. **Every item you pack is also a card.** The grid inventory stays — packing is still the puzzle —
+   but now *everything* you carry injects its card(s) into the combat deck, not just weapons. A
+   treasure becomes a throwable; an apple becomes *Eat Apple*, and *Rotten Apple* once it spoils.
+   Your bag is your deck, completely (§3).
 2. **The overworld is a hub.** The village sits at the **center**; you **drop a pin** to choose
    where and how far you go, and the path is generated out to it (§2).
 3. **You commit to the journey.** No bailing early. You only turn for home once you reach the end
@@ -41,9 +43,10 @@ decided.** v5 sharpens that thesis; it does not replace it.
 
 ## 1. The pillars, re-stated
 
-1. **Your bag IS your deck — literally now.** Spatial grid packing is still deckbuilding, but the
-   loot you pack is no longer just weight: it is *cards you will draw mid-fight*. What you carry is
-   what you hold in your hands.
+1. **Your bag IS your deck — literally and completely now.** Spatial grid packing is still the
+   deckbuilding puzzle (rotation, repack, the mule grid — all kept). But every item you pack — gear,
+   loot, *and food* — is now *cards you will draw mid-fight*. What you carry is exactly what you hold
+   in your hands. Nothing in the bag is invisible to the fight.
 2. **Greed is a weight you feel every turn.** Every treasure is a clutter card and a step toward the
    crippling curse tiers. Knowing *when to hurl your fortune at a goblin's head* — and lose it — is
    the skill.
@@ -125,30 +128,32 @@ greed lever the pin gives us. Recommendation: **length scales risk & reward.**
 
 ---
 
-## 3. Loot becomes physical cards in combat `[NEW v5 — the headline mechanic]`
+## 3. Every item is also cards — the bag you draw from `[NEW v5 — the headline mechanic]`
 
-This is the change that makes the game *about* dragging loot. Two coupled parts: loot cards (§3.1)
-and the reworked curses (§4).
+**The grid inventory stays.** Spatial packing — sizes, rotation, repack-on-pickup, the mule's
+side-grid, the badge/trinket slots — is the deckbuilding puzzle and it is *not* going anywhere. What
+changes is the relationship between the grid and the deck: **every item you pack now injects its
+card(s) into the combat deck.** v4 already does this for *gear* (a sword grants Strike). v5 extends
+it to **everything you carry — loot, food, crates** — so the deck is a faithful, complete readout of
+the bag. Pack a heavy haul and you'll be *holding* it, card by card, while you fight.
 
-### 3.1 Loot cards — set down your sack, or hurl it
+### 3.1 Gear `[CORE — unchanged]`
 
-- Every carried **loot item** (kind `loot`) — and every **crate** (kind `crate`) — **injects a card
-  into your combat deck**, tagged to that physical item (`CombatCard.sourceUid`, which already
-  exists for the Torch). A 9-weight chalice in your pack is now a *Heave the Chalice* card in your
-  draw pile. Six treasures = six cards.
-- A loot card is **throwable** and **Exhaust**:
-  - Playing it **hurls the item at the focused enemy** for **weight-scaled damage**
-    (`THROW_DMG = round(item.weight)`, tunable; cost ~1 energy).
-  - The item is then **gone for good — and so is its banked value.** You just threw 35 gold at a
-    goblin's head.
-  - It **Exhausts** (one-time; it physically left your hands).
-- A loot card is **otherwise dead weight in your hand.** You can't "play" your treasure usefully;
-  it just sits there, drawn into your hand, **occupying a slot your sword wanted.** You set the sack
-  down to fight and it is *in the way.* The only way to clear the clutter is to **throw it** (lose
-  the value) or **drop it** out of combat — both forfeit the fortune.
+Weapons, shields, runestones, charms grant their cards exactly as in v4 (Strike, Bulwark, Fireball…).
+This is the model we're generalizing from, not changing.
 
-This makes pillar 1 literal: **the loot in your bag is the clutter in your hand.** A maximal haul
-doesn't just nudge a weight bar; it buries your good cards under treasure you're terrified to lose.
+### 3.2 Loot → set it down, or hurl it `[NEW v5]`
+
+- Every carried **loot item** (kind `loot`) — and every **crate** (kind `crate`) — injects a card
+  tagged to that physical item (`CombatCard.sourceUid`, which already exists for the Torch). A
+  9-weight chalice in your pack is a *Heave the Chalice* card in your draw pile. Six treasures = six
+  cards.
+- The loot card is **throwable** and **Exhaust**: playing it **hurls the item at the focused enemy**
+  for **weight-scaled damage** (`THROW_DMG = round(item.weight)`, tunable; ~1 energy), then the item
+  — **and its banked value** — is gone for good. You just threw 35 gold at a goblin's head.
+- Otherwise it is **dead weight in your hand**: you can't "play" your treasure usefully, it just sits
+  there occupying a slot your sword wanted. You set the sack down to fight and it is *in the way.*
+  Clear the clutter only by **throwing it** (lose the value) or **dropping it** (forfeit it).
 
 | loot | wt | throw dmg | value forfeited if thrown |
 |---|---|---|---|
@@ -158,18 +163,46 @@ doesn't just nudge a weight bar; it buries your good cards under treasure you're
 | Ornate Box (crate) | 18 | ~18 | the whole unopened crate |
 | Treasure Chest (crate) | 30 | ~30 (desperation) | a fortune, unseen |
 
-> Build notes.
-> - `CardType` gains `'loot'`. The loot card is **templated from its source item** at resolve/render
->   time (name = "Heave the {item}", damage from `ITEMS[uid].weight`), so we don't hand-author a card
->   per treasure.
-> - `buildDeck()` pushes one loot card per carried `loot`/`crate` item, `sourceUid` set.
-> - New `throwLoot(uid)` in `combat.ts`: deal `THROW_DMG` to focus, `destroyItem(sourceUid)`,
->   reconcile (§4.3), exhaust the card. Loot-card `playCard` routes here.
-> - `combatDrop`/`mapConsume`/`extract` already destroy items; reconciliation keeps the deck honest.
-> - Loot reaching home **un-thrown banks normally** — the whole tension is *keep dragging it vs.
->   spend it now.*
+This makes pillar 1 literal: **the loot in your bag is the clutter in your hand.** A maximal haul
+doesn't nudge a bar; it buries your good cards under treasure you're terrified to lose.
 
-### 3.2 Pilfering — "worrying it might be pilfered" `[NEW v5]`
+### 3.3 Consumables → eat it, or throw it once it rots `[NEW v5]`
+
+Food and potions become cards too — and this is the example that crystallizes the whole idea:
+
+- A carried consumable injects a card whose effect is its **current stage**. Playing it **consumes
+  the item** (the card is **Exhaust**, and because the underlying item is destroyed it's gone from
+  every future fight this run too — the "permanent exhaust"):
+  - **Fresh Apple** → *Eat Apple* (0E, Exhaust: heal 5).
+  - **Ripe Apple** → *Eat Apple* (0E, Exhaust: heal 3, +1 energy).
+  - **Spoiled Apple** → *Rotten Apple* (0E, Exhaust: hurl at the focus for **Poison 3**).
+- **Aging is now live in your deck.** Food still ages one step per battle (existing
+  `ageConsumables`), so the *card itself transforms* as the food rots in your pack — the heal you
+  were saving quietly curdles into a thrown poison. Provisioning becomes a drawable, decaying
+  resource, not a side menu.
+- **This folds the in-combat pack panel into the deck.** Today eating/throwing is a separate side
+  UI during combat; in v5 those are just cards you draw and play. Cooking at a campfire (raw→cooked
+  meat) still happens on the map and the resulting card reflects the cooked stage; eating the
+  Hunk of Meat still leaves a Sharp Bone, which injects its own attack card — already consistent
+  with this model.
+- **Texture & tension:** your potion is only useful if you *draw* it. A well-provisioned bag is a
+  deck full of good-but-diluting cards. (Open question §8: do consumable cards get a Retain /
+  always-castable treatment so healing isn't purely draw-luck, or is the draw the gate?)
+
+> Build notes.
+> - `CardType` gains `'loot'` and the consumable cards reuse the existing `stages`/`heal`/
+>   `throwPoison`/`gainEnergy` data — the stage already encodes the card; we just surface it as one.
+> - Cards are **templated from the source item** at resolve/render time (name + effect from
+>   `ITEMS[uid]` and its stage), so we don't hand-author a card per treasure or per food.
+> - `buildDeck()` pushes a card per carried `loot`/`crate`/`consumable` item, `sourceUid` set
+>   (gear already handled).
+> - New `throwLoot(uid)` / a unified `playItemCard(uid)` in `combat.ts`: resolve the effect,
+>   `destroyItem(sourceUid)`, reconcile (§4), exhaust the card. Existing `consume()` /
+>   `combatConsume` logic mostly moves behind the card.
+> - `combatDrop`/`extract` already destroy items; reconciliation keeps the deck honest. Loot
+>   reaching home un-thrown banks normally — the tension is *keep dragging it vs. spend it now.*
+
+### 3.4 Pilfering — "worrying it might be pilfered" `[NEW v5]`
 
 The other half of the founding image: you set your loot down, and you're afraid something takes it.
 
@@ -180,8 +213,8 @@ The other half of the founding image: you set your loot down, and you're afraid 
 - This gives the loot cards a second tension axis: a thief in the fight is a reason to **throw a
   treasure pre-emptively** (deny the thief, take the tempo) versus clutching it and risking the
   steal. "Set it down to fight, and pray" — exactly the founding feeling.
-- Scope note: pilfering is the *most* additive piece. If we want a smaller first pass, ship §3.1
-  loot cards + §4 curses, and add §3.2 thieves as the immediate follow-up.
+- Scope note: pilfering is the *most* additive piece. If we want a smaller first pass, ship the
+  item→card model (§3.1–3.3) + curses (§4), and add thieves as the immediate follow-up.
 
 > Build note. `EnemyMove` gains a `pilfer?: boolean`/`steal?` flag; stolen cards move to an
 > enemy-held stash on the `EnemyInstance`; `checkWin`/flee resolves recovery vs. loss.
@@ -226,20 +259,29 @@ in-combat decision, which is exactly where we want the greed knife.
 
 These systems all move when §2–§4 land. Calling them out so the build isn't surprised:
 
-- **`scripts/playtest.ts` (the harness is part of the spec).** It must learn: variable journey
-  **length**, loot cards as **deck clutter** (and an AI that decides when to *throw* one), the
-  harsher **curse** effects, and pilfering attrition. The v4 balance curves (survival falls with
-  greed; banked value climbs then turns over) are the targets, but **every number will shift** —
-  re-tune from scratch against §6.
-- **Deck/draw math.** Loot clutter + Retain-heavy curses clog hands fast. Revisit base-deck
-  strength, hand size, and reshuffle so a *moderate* haul is tense but playable and only a *greedy*
-  haul chokes you. This is the single biggest tuning risk; lean on the harness.
-- **`buildDeck` / `types.ts` / `state.ts`.** New card types (`'loot'`, `'curse'`); loot/crate items
-  emit cards; `ZoneDef` vs. per-run `length`; `Expedition.length`/`heading`.
-- **`combat.ts`.** `throwLoot`, the +50%-damage curse, pilfer resolution, `syncEncumbrance`.
+- **`scripts/playtest.ts` (the harness is part of the spec).** It must learn the full **item→card**
+  mapping (gear *plus* loot, crates, and aging consumables all emit cards), variable journey
+  **length**, an AI that decides when to *throw* loot or *eat* a drawn consumable, the harsher
+  **curse** effects, and pilfering attrition. The v4 balance curves (survival falls with greed;
+  banked value climbs then turns over) are the targets, but **every number will shift** — re-tune
+  from scratch against §6.
+- **Deck/draw math is now the central tuning variable.** Gear + loot + consumables + crates + curses
+  all add cards, so a fat bag is a fat, sometimes unwieldy deck. Revisit base-deck strength, hand
+  size, and reshuffle so a *moderate* haul is tense-but-playable and only a *greedy* haul chokes you;
+  make sure useful cards (heals, key attacks) aren't permanently buried. The single biggest tuning
+  risk — lean on the harness.
+- **The in-combat pack panel is largely retired.** Eat / throw are cards now (§3.3), so
+  `combatScreen.ts`'s `combatPack` shrinks or goes away. Keep a minimal non-card path to **drop
+  weight** mid-fight if the harness shows players need to shed a curse tier they can't otherwise
+  reach (open question §8).
+- **`buildDeck` / `types.ts` / `state.ts`.** New card types (`'loot'`, `'curse'`); loot/crate/
+  consumable items all emit `sourceUid`-tagged cards; the item→card resolver reads the live stage;
+  `ZoneDef` vs. per-run `length`; `Expedition.length`/`heading`.
+- **`combat.ts`.** Unified `playItemCard`/`throwLoot`, the +50%-damage curse, pilfer resolution,
+  `syncEncumbrance`. The grid/packing code in `state.ts` is **untouched** — packing stays.
 - **`expedition.ts`.** Drop `turnBack`; nightfall only at the pin; embark takes (zone, length).
 - **`src/screens/map.ts`.** Pin-drop overworld embark UI + radial spoke render. (Combat screen
-  largely unchanged.)
+  changes are mostly the *removal* of the pack panel.)
 - **Onboarding / tutorial.** The first run must teach: drop a pin, you can't turn back, your loot is
   in your hand, throwing it costs you the gold. The current first-run polish (commit `9089d54`)
   should be revisited against the new flow.
@@ -265,14 +307,15 @@ Unchanged in spirit; the bar moves because the mechanics do. After any `data.ts`
 
 ## 7. Suggested build order `[roadmap — when greenlit]`
 
-1. **Loot cards + curses (§3.1, §4).** The headline fantasy; mostly `data.ts`/`state.ts`/`combat.ts`
-   and harness work. Highest value, contained blast radius. Re-tune.
+1. **Item→card model + curses (§3.1–3.3, §4).** The headline fantasy: every item emits its card,
+   loot throws, food eats/rots, curses cripple. Mostly `data.ts`/`state.ts`/`combat.ts` and harness
+   work; the grid/packing code is untouched. Highest value, contained blast radius. Re-tune.
 2. **Commit-to-the-journey (§2.3).** Tiny: remove `turnBack`, gate nightfall to the pin. Do early so
    the harness models the real loop.
 3. **Length as the dial (§2.4)** — pending the open-question sign-off. Per-run length + scaling.
 4. **The pin-drop overworld (§2.1–2.2).** The big UI lift: centered hub embark + radial render.
    Mechanically the same DAG, so it can land after the systems are proven on the existing track.
-5. **Pilfering (§3.2).** The most additive piece; ship once loot cards feel good.
+5. **Pilfering (§3.4).** The most additive piece; ship once the item→card model feels good.
 
 Re-run `npm run playtest` after each step.
 
@@ -281,11 +324,11 @@ Re-run `npm run playtest` after each step.
 ## 8. Open questions for sign-off
 
 1. **§2.4 — does journey length scale risk & reward, or is it pacing only?** (Recommended: scales.)
-2. **§3.1 — throw cost & damage curve.** Is `round(weight)` damage at 1 energy the right desperation
+2. **§3.2 — throw cost & damage curve.** Is `round(weight)` damage at 1 energy the right desperation
    knob, or should heavy treasures cost more energy to hurl? (Decide by harness.)
-3. **§3.2 — pilfering in v5, or held as the immediate follow-up?**
-4. **Do crates throw like loot, or are they too unwieldy to hurl** (clutter-only, drop-to-shed)?
-5. **Does any of this retire the v4 weight bar UI,** or do we keep the bar *and* the cards as two
+3. **§3.3 — do consumable cards get a Retain / always-castable treatment** so healing isn't pure
+   draw-luck, or is drawing them the gate?
+4. **§3.4 — pilfering in v5, or held as the immediate follow-up?**
+5. **Do crates throw like loot, or are they too unwieldy to hurl** (clutter-only, drop-to-shed)?
+6. **Does any of this retire the v4 weight bar UI,** or do we keep the bar *and* the cards as two
    readouts of the same greed?
-</content>
-</invoke>
