@@ -113,5 +113,7 @@
   { "id": "item_battle_axe", "prompt": "A two-handed battle axe with a long wooden haft and a broad curved double-bit steel head, lying flat." },
   { "id": "item_warhammer", "prompt": "A heavy two-handed warhammer with a thick wooden haft and a massive blunt squared iron head, lying flat." },
   { "id": "item_spiked_shield", "prompt": "A round wooden shield reinforced with iron bands and a ring of short sharp iron spikes around the rim, a metal boss at the center, facing forward." },
-  { "id": "item_leather_jerkin", "prompt": "A simple sleeveless brown leather jerkin (light body armor) with visible stitching and worn straps, laid flat and facing forward." }
+  { "id": "item_leather_jerkin", "prompt": "A simple sleeveless brown leather jerkin (light body armor) with visible stitching and worn straps, laid flat and facing forward." },
+  { "id": "enemy_knight", "prompt": "A heavily armored knight in full dented steel plate with a closed great-helm and a tower shield, imposing immovable stance." },
+  { "id": "enemy_hexer", "prompt": "A gaunt swamp hexer in a tattered dark hooded robe, sickly grey-green skin, holding a glowing bog-green orb, sinister hunched posture." }
 ]

@@ -188,6 +188,17 @@ export const ENEMIES: Record<string, EnemyDef> = {
     pattern: [{ name: 'Raise Guard', block: 8 }, { name: 'Slash', attack: 9 }, { name: 'Desperate Cut', attack: 7 }],
     drop: { itemId: 'battle_axe', chance: 0.4 },
   },
+  plated_knight: {
+    id: 'plated_knight', name: 'Plated Knight', hp: 36, art: 'enemy_knight',
+    // walls of Block reward big single hits, cleave, and Bleed (which bypasses armor)
+    pattern: [{ name: 'Raise Bulwark', block: 14 }, { name: 'Greatsword', attack: 13 }, { name: 'Raise Bulwark', block: 11 }, { name: 'Cleaving Blow', attack: 17 }],
+    drop: { itemId: 'warhammer', chance: 0.3 },
+  },
+  marsh_hexer: {
+    id: 'marsh_hexer', name: 'Marsh Hexer', hp: 20, art: 'enemy_hexer',
+    // a debuffer that punishes block-heavy builds with Corrosion
+    pattern: [{ name: 'Corrode', attack: 3, status: 'corrosion', sValue: 2 }, { name: 'Sleepspore', status: 'sleep', sValue: 2 }, { name: 'Bog Bolt', attack: 8 }],
+  },
   // ---- raiders (village raids) ----
   warboss: {
     id: 'warboss', name: 'Goblin Warboss', hp: 45, art: 'enemy_warboss', essence: 3,
@@ -312,7 +323,7 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
     finale: 'elite',
     enemies: ['goblin', 'red_goblin', 'slime', 'cutpurse', 'deserter'],
     nightEnemies: ['shade', 'night_stalker', 'red_goblin', 'deserter'],
-    elites: ['brute'],
+    elites: ['brute', 'plated_knight'],
     lootTable: [
       { itemId: 'coin_bag', weight: 4 },
       { itemId: 'chalice', weight: 3 },
@@ -341,8 +352,8 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
     weights: { combat: 5, gather: 2, event: 2, treasure: 1, campfire: 1 },
     finale: 'elite',
     finaleBoss: 'king_croak',
-    enemies: ['frog_soldier', 'hypno_toad', 'giant_snail', 'acid_snail'],
-    nightEnemies: ['night_stalker', 'hypno_toad', 'shade'],
+    enemies: ['frog_soldier', 'hypno_toad', 'giant_snail', 'acid_snail', 'marsh_hexer'],
+    nightEnemies: ['night_stalker', 'hypno_toad', 'shade', 'marsh_hexer'],
     elites: ['stone_frog'],
     lootTable: [
       { itemId: 'coin_bag', weight: 4 },

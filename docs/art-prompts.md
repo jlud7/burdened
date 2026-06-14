@@ -45,5 +45,12 @@ The new attack cards (Jab/Hack/Cleave/Crush) reuse existing card art for now —
 
 The new skill cards (Guard/Riposte) reuse existing card art for now.
 
+## Pending (enemy variety pass)
+
+| id | what | prompt (subject) |
+|----|------|------------------|
+| `enemy_knight` | Plated Knight (Tower elite) | A heavily armored knight in full dented steel plate with a closed great-helm and a tower shield, imposing immovable stance. |
+| `enemy_hexer` | Marsh Hexer (Fen foe) | A gaunt swamp hexer in a tattered dark hooded robe, sickly grey-green skin, holding a glowing bog-green orb, sinister hunched posture. |
+
 ## Done
 - The original 98 ids already have committed PNGs in `public/art/`.
