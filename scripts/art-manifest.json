@@ -103,5 +103,9 @@
   { "id": "card_deflect", "alias": "item_buckler" },
   { "id": "card_shoot_arrow", "alias": "card_arrow" },
   { "id": "card_bone", "alias": "item_bone" },
-  { "id": "card_militia", "alias": "card_arrow" }
+  { "id": "card_militia", "alias": "card_arrow" },
+  { "id": "side_vagabond", "prompt": "A scrawny young vagabond in patched ragged brown clothes, an oversized worn satchel and a bulging loot sack slung over one shoulder, timid hopeful posture, gripping a crude wooden flail." },
+  { "id": "enemy_cutpurse", "prompt": "A lean nimble thief in a dark hooded cloak with a cloth wrap across the eyes, crouched sneaking posture, a small bulging coin pouch and a short dagger at the belt." },
+  { "id": "enemy_deserter", "prompt": "A weary deserter soldier in dented worn steel armor and a tattered cloak, holding a battered sword and a small round shield, grim tired stance." },
+  { "id": "card_flail", "alias": "card_bash" }
 ]
