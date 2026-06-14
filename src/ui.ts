@@ -14,9 +14,34 @@ export function action(name: string, fn: Handler): string {
 }
 
 export function bindRoot(root: HTMLElement) {
+  // long-press a card on touch to peek it enlarged; a held press is a preview, not a play
+  let pressTimer: number | null = null;
+  let pressedCard: HTMLElement | null = null;
+  let suppressClick = false;
+  const endPress = () => {
+    if (pressTimer != null) { clearTimeout(pressTimer); pressTimer = null; }
+    pressedCard?.classList.remove('previewing');
+    pressedCard = null;
+  };
+  root.addEventListener('touchstart', (e) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>('.card[data-action="c-play"]');
+    if (!card) return;
+    pressedCard = card;
+    suppressClick = false;
+    pressTimer = window.setTimeout(() => {
+      card.classList.add('previewing');
+      suppressClick = true; // the synthetic click that follows is a peek, not a play
+      pressTimer = null;
+    }, 300);
+  }, { passive: true });
+  root.addEventListener('touchend', endPress);
+  root.addEventListener('touchmove', endPress, { passive: true });
+  root.addEventListener('touchcancel', endPress);
+
   root.addEventListener('click', (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
     if (!el) return;
+    if (suppressClick) { suppressClick = false; return; } // just peeked — swallow this click
     actions.get(el.dataset.action!)?.(el.dataset.arg ?? '', e);
   });
   // grid placement ghost preview

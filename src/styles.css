@@ -673,6 +673,8 @@ body.phase-night .coach { background: #c9a23f2e; }
   /* no overlap or tilt on touch — every card is its own clean tap target */
   .fan { margin: 3px; transform: none; }
   .fan:hover { transform: none; }
+  /* long-press peek: blow the card up where it stands so its text is readable */
+  .card.previewing { transform: scale(2); transform-origin: center bottom; z-index: 40; box-shadow: 0 14px 28px #00000077; transition: transform 0.12s ease; }
   .pile-btn { font-size: 12px; padding: 3px 8px; }
 
   /* keep the Tetris pack inside even narrow (320px) screens */
