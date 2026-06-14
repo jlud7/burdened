@@ -717,8 +717,9 @@ export function generateExpedition(
     const list: MapNode[] = [];
     for (let r = 0; r < rows[c]; r++) {
       let type: NodeType;
-      if (c === cols - 1 && dest.finale) {
-        type = dest.finale;
+      if (c === cols - 1) {
+        // the deepest node is always a fight — you had to reach it to turn around (GDD v6)
+        type = dest.finale ?? 'combat';
       } else {
         type = weightedPick(entries.map(([t, w]) => ({ t, weight: w }))).t;
         if (c === 0 && type === 'elite') type = 'combat'; // no elites on the doorstep
@@ -752,6 +753,28 @@ export function generateExpedition(
   };
 }
 
+/** default night-map mix when a destination doesn't tune its own (combat-heavy, with relief) */
+const DEFAULT_NIGHT_WEIGHTS: Partial<Record<NodeType, number>> = { combat: 5, campfire: 2, event: 2, treasure: 1 };
+
+/**
+ * Turning for home doesn't retrace the cleared path — night falls and the road
+ * becomes a fresh gauntlet (GDD v6). Every node short of the finale is re-rolled
+ * from the zone's night mix and re-fogged; the deepest node (just cleared) stays put.
+ * Fog of war is enforced in nodeKnown: you can't see what waits until you're on it.
+ */
+export function regenerateReturn(): void {
+  const exp = G.expedition!;
+  const dest = DESTINATIONS[exp.destId];
+  const weights = dest.nightWeights ?? DEFAULT_NIGHT_WEIGHTS;
+  const entries = Object.entries(weights) as [NodeType, number][];
+  for (const n of exp.nodes) {
+    if (n.col === exp.cols - 1) continue; // the finale you just fought through stays cleared
+    n.cleared = false;
+    n.corrupted = false;
+    n.type = weightedPick(entries.map(([t, weight]) => ({ t, weight }))).t;
+  }
+}
+
 export function nodeById(id: number): MapNode {
   return G.expedition!.nodes[id];
 }
@@ -770,11 +793,18 @@ export function reachable(): MapNode[] {
   return exp.nodes.filter((n) => n.col === cur.col - 1 && n.next.includes(cur.id));
 }
 
-/** is this node's type visible? (adjacent-reachable, cleared, scouted, or already entered) */
+/** is this node's type visible? day: the path ahead is plain; night: fog of war */
 export function nodeKnown(node: MapNode): boolean {
-  if (isBuilt('watchtower')) return true;
+  if (isBuilt('watchtower')) return true; // scouts pierce the fog, day or night
   if (node.cleared || node.corrupted) return true;
   const exp = G.expedition!;
+  if (exp.pos === node.id) return true;
+  if (exp.returning) {
+    // the dark road home is fogged — a lit torch reveals only your next step
+    if (carryingLitTorch()) return reachable().some((n) => n.id === node.id);
+    return false;
+  }
+  // outbound, by day — you can see the way forward
   if (node.col === 0) return true;
   if (exp.pos >= 0) {
     const cur = nodeById(exp.pos);

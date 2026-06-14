@@ -194,8 +194,10 @@ export interface DestinationDef {
   art: string;
   /** number of map columns */
   length: number;
-  /** weights for node generation */
+  /** weights for node generation (outbound, by day) */
   weights: Partial<Record<NodeType, number>>;
+  /** weights for the regenerated night map on the way home (fog of war); falls back to a default */
+  nightWeights?: Partial<Record<NodeType, number>>;
   /** force the final node's type */
   finale?: NodeType;
   /** specific enemy for the finale (King Croak) */

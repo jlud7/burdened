@@ -1,6 +1,6 @@
 import { DESTINATIONS, ITEMS } from '../data';
 import {
-  G, timePhase, corruptionChance, carryingLitTorch, deckBreakdown, buildDeck,
+  G, timePhase, carryingLitTorch, deckBreakdown, buildDeck,
   findItem, nodeById, reachable, nodeKnown, stageOf, displayName, isBuilt,
   carried, isEquipment, fieldEquip,
 } from '../state';
@@ -66,7 +66,7 @@ export function timePill(): string {
   const icon = phase === 'day' ? '☀' : phase === 'dusk' ? '☾' : '☽';
   const tip =
     phase === 'night'
-      ? 'Night. Cleared nodes can corrupt behind you; everything hits harder.'
+      ? 'Night. The road home is fogged with fresh ambushes — and everything hits harder.'
       : phase === 'dusk'
         ? 'Dusk. This is as deep as the path goes — night falls when you turn for home.'
         : 'Day. Night falls the moment you turn back.';
@@ -135,7 +135,7 @@ function renderTrack(): string {
     if (reach.has(n.id)) cls.push('reachable');
     if (!known) cls.push('fogged');
     const glyph = n.corrupted ? '☠' : known ? NODE_GLYPH[n.type] : '?';
-    const tip = n.corrupted ? 'corrupted' : known ? NODE_NAME[n.type] : 'unknown — the watchtower would tell you';
+    const tip = n.corrupted ? 'corrupted' : known ? NODE_NAME[n.type] : 'fogged — a torch or the watchtower would reveal it';
     nodesHtml += `<div class="${cls.join(' ')}" style="left:${p.x}px;top:${p.y}px"
       ${reach.has(n.id) ? `data-action="m-go" data-arg="${n.id}"` : ''} title="${tip}">${glyph}</div>`;
   }
@@ -244,13 +244,17 @@ function nodePanel(): string {
   }
 
   // resolved (or village edge): travel guidance — no turning back until the path's end (§2.3)
-  const corruptPct = Math.round(corruptionChance() * 100);
   const buttons: string[] = [];
   if (exp.returning && exp.pos >= 0 && nodeById(exp.pos).col === 0) {
     buttons.push(`<button class="btn btn-big-step" data-action="m-home">Reach the village gate ⌂</button>`);
   }
+  const reveal = isBuilt('watchtower')
+    ? ' The watchtower has it all scouted.'
+    : carryingLitTorch()
+      ? ' Your torch shows the next step.'
+      : ' You walk blind — a torch would light the next step.';
   const hint = exp.returning
-    ? `Pick your way home — each step risks corruption (${corruptPct}%/node).`
+    ? `Night, and the road home is fog. You can't see what waits until you're on it.${reveal}`
     : exp.pos === -1
       ? 'Dawn. Pick your first step. You chose this road — there is no turning back until its end.'
       : 'Press on — the way only goes forward now. Night falls when you reach the end of the path.';
@@ -310,8 +314,8 @@ export function renderMap(root: HTMLElement) {
     <header class="topbar">
       <h1>${dest.name}</h1>
       <div class="topbar-mid">${timePill()}
-        ${torch ? '<span class="torch-pill" title="Your torch lights the road home: less corruption.">🔥 torch lit</span>' : ''}
-        ${isBuilt('watchtower') ? '<span class="torch-pill" title="The watchtower’s scouts identified every node.">🗼 scouted</span>' : ''}
+        ${torch ? '<span class="torch-pill" title="Your torch pierces the night fog: it reveals your next step on the road home.">🔥 torch lit</span>' : ''}
+        ${isBuilt('watchtower') ? '<span class="torch-pill" title="The watchtower’s scouts pierce the fog — every node revealed, day or night.">🗼 scouted</span>' : ''}
       </div>
       <div class="topbar-right">
         <button class="deck-pill" data-action="m-deck" title="Your deck right now — click to ${deckOpen ? 'hide' : 'view'} it">🂠 ${bd.total}${bd.burdens ? ` <span class="junk-text">(${bd.burdens} dead)</span>` : ''}</button>

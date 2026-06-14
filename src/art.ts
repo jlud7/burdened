@@ -384,6 +384,12 @@ const ART: Record<string, string> = {
   enemy_red_goblin: biped('#8a4438', '#a05c4c'),
   enemy_shade: blob(C.night),
   enemy_stalker: beast('#3c4150'),
+  enemy_wraith: svg(`
+    <path d="M28 86 Q24 50 34 34 Q42 22 50 22 Q58 22 66 34 Q76 50 72 86 Q66 78 60 86 Q54 78 50 86 Q46 78 40 86 Q34 78 28 86 Z"
+      fill="#3a3450" stroke="${C.ink}" stroke-width="2.5" opacity="0.92"/>
+    <ellipse cx="42" cy="48" rx="3.4" ry="6" fill="#cfe0ff" stroke="${C.ink}" stroke-width="1.4"/>
+    <ellipse cx="58" cy="48" rx="3.4" ry="6" fill="#cfe0ff" stroke="${C.ink}" stroke-width="1.4"/>
+    <path d="M40 64 Q50 60 60 64" stroke="${C.ink}" stroke-width="2" fill="none" opacity="0.7"/>`),
   enemy_brute: biped('#5d4a33', C.goblin),
   enemy_cutpurse: biped('#4a4452', C.skin, `<rect x="30" y="30" width="40" height="9" rx="3" fill="${C.ink}" opacity="0.8"/><path d="M60 58 L72 62 L70 74 L58 70 Z" fill="${C.gold}" stroke="${C.ink}" stroke-width="1.5"/>`),
   enemy_knight: biped(C.steel, C.steel, `<rect x="38" y="20" width="24" height="22" rx="6" fill="${C.steelDark}" stroke="${C.ink}" stroke-width="2"/><rect x="44" y="28" width="12" height="5" fill="${C.ink}"/><rect x="30" y="56" width="14" height="20" rx="4" fill="${C.steelDark}" stroke="${C.ink}" stroke-width="2"/>`),
@@ -424,6 +430,11 @@ const ART: Record<string, string> = {
   item_marksman_badge: badge(`<circle cx="50" cy="50" r="14" fill="none" stroke="${C.ink}" stroke-width="2.5"/>
     <circle cx="50" cy="50" r="6" fill="${C.red}" stroke="${C.ink}" stroke-width="2"/>`),
   item_devout_badge: badge(crossBadge),
+  item_warden_badge: badge(`<path d="M50 33 L65 39 V52 Q65 66 50 71 Q35 66 35 52 V39 Z" fill="${C.steel}" stroke="${C.ink}" stroke-width="2.5"/>
+    <path d="M50 33 V71 M35 50 H65" stroke="${C.ink}" stroke-width="1.6" opacity="0.6"/>`),
+  item_hexer_badge: badge(`<ellipse cx="50" cy="50" rx="17" ry="10" fill="#4a3a66" stroke="${C.ink}" stroke-width="2.5"/>
+    <circle cx="50" cy="50" r="5.5" fill="${C.ink}"/>
+    <circle cx="48" cy="48" r="1.8" fill="#fff"/>`),
   item_fire_rune: rune(C.red, '🔥'),
   item_frost_rune: rune(C.slime, '❄'),
   item_dark_rune: rune('#4a3a66', '☾'),

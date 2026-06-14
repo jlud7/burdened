@@ -36,7 +36,7 @@ const TIPS: Record<string, Tip> = {
   },
   night: {
     id: 'tip-night', title: 'The road home',
-    body: 'Night has fallen. Pick your way back through the nodes you cleared — each can corrupt into an ambush behind you. A lit Torch keeps the dark at bay. Reach the village gate to bank your haul.',
+    body: 'Night has fallen and the road home is not the one you walked in on — fresh encounters, hidden in fog. You can’t see what waits until you’re on it. A lit Torch reveals your next step; the Watchtower reveals everything. Reach the village gate to bank your haul.',
   },
 };
 

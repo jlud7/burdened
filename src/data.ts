@@ -8,6 +8,7 @@ export const CARDS: Record<string, CardDef> = {
   // ---- badge transforms ----
   firebolt: { id: 'firebolt', name: 'Firebolt', cost: 1, type: 'attack', damage: 3, burn: 1, desc: 'Deal 3 damage. Apply 1 Burn.', art: 'card_firebolt' },
   shoot_arrow: { id: 'shoot_arrow', name: 'Shoot Arrow', cost: 1, type: 'attack', damage: 4, arrow: true, desc: 'Deal 4 damage. Every 3rd arrow crits.', art: 'card_shoot_arrow' },
+  hex_bolt: { id: 'hex_bolt', name: 'Hex Bolt', cost: 1, type: 'attack', damage: 3, weaken: 2, desc: 'Deal 3 damage. Weaken the enemy’s next attack by 2.', art: 'card_firebolt' },
   // ---- gear cards ----
   strike: { id: 'strike', name: 'Strike', cost: 1, type: 'attack', damage: 6, desc: 'Deal 6 damage.', art: 'card_strike' },
   heavy_strike: { id: 'heavy_strike', name: 'Heavy Strike', cost: 1, type: 'attack', damage: 9, desc: 'Deal 9 damage.', art: 'card_heavy_strike' },
@@ -76,9 +77,17 @@ export const ITEMS: Record<string, ItemDef> = {
   healing_herbs: { id: 'healing_herbs', name: 'Healing Herbs', kind: 'gear', w: 1, h: 1, weight: 1, value: 5, cards: ['mend'], desc: 'Adds 1× Mend to your deck.', art: 'item_herbs' },
   sharp_bone: { id: 'sharp_bone', name: 'Sharp Bone', kind: 'gear', w: 1, h: 1, weight: 1, value: 2, cards: ['bone_stab'], desc: 'What the meat left behind. Adds 1× Sharp Bone (0 cost) to your deck.', art: 'item_bone' },
   // ---- badges: one per run, transform the base deck (GDD v3 §2) ----
-  pyro_badge: { id: 'pyro_badge', name: 'Pyromancer Badge', kind: 'badge', w: 1, h: 1, weight: 1, value: 25, badge: { transform: { bash: 'firebolt' } }, desc: 'Badge (max 1): your Bash cards become Firebolt — less damage, applies Burn.', art: 'item_pyro_badge' },
-  marksman_badge: { id: 'marksman_badge', name: 'Marksman Badge', kind: 'badge', w: 1, h: 1, weight: 1, value: 25, badge: { transform: { bash: 'shoot_arrow' }, arrowCrit: true }, desc: 'Badge (max 1): Bash becomes Shoot Arrow, and every 3rd arrow crits.', art: 'item_marksman_badge' },
-  devout_badge: { id: 'devout_badge', name: 'Devout Badge', kind: 'badge', w: 1, h: 1, weight: 1, value: 25, badge: { healMult: 1.5 }, desc: 'Badge (max 1): all healing from cards and consumables +50%.', art: 'item_devout_badge' },
+  // Badges (max 1 worn): each rewrites the naked base deck into a playstyle, with a real trade-off.
+  // Pyromancer — damage-over-time. Melts elites and bosses; weak into swarms (single-target burn).
+  pyro_badge: { id: 'pyro_badge', name: 'Pyromancer Badge', kind: 'badge', w: 1, h: 1, weight: 1, value: 25, badge: { transform: { bash: 'firebolt' } }, desc: 'Badge (max 1): Bash → Firebolt (3 dmg + Burn). Burn melts the big ones over time, but does nothing for a swarm.', art: 'item_pyro_badge' },
+  // Marksman — front-loaded single-target burst, no setup.
+  marksman_badge: { id: 'marksman_badge', name: 'Marksman Badge', kind: 'badge', w: 1, h: 1, weight: 1, value: 25, badge: { transform: { bash: 'shoot_arrow' }, arrowCrit: true }, desc: 'Badge (max 1): Bash → Shoot Arrow (4 dmg), and every 3rd arrow crits for double.', art: 'item_marksman_badge' },
+  // Devout — sustain. Worth more than ever now that the night walk home is a gauntlet.
+  devout_badge: { id: 'devout_badge', name: 'Devout Badge', kind: 'badge', w: 1, h: 1, weight: 1, value: 25, badge: { healMult: 1.6 }, desc: 'Badge (max 1): all healing — cards, food, campfires — is +60%. Outlast the road.', art: 'item_devout_badge' },
+  // Warden — defense. Doubles your Block cards; offense is on you. Built for the loaded return.
+  warden_badge: { id: 'warden_badge', name: 'Warden Badge', kind: 'badge', w: 1, h: 1, weight: 1, value: 25, badge: { transform: { block: 'deflect' } }, desc: 'Badge (max 1): Block → Deflect (6 Block instead of 3). You won’t hit harder — you just won’t fall.', art: 'item_warden_badge' },
+  // Hexer — control. Trades raw damage for blunting what hits back; shines against big single attacks.
+  hexer_badge: { id: 'hexer_badge', name: 'Hexer Badge', kind: 'badge', w: 1, h: 1, weight: 1, value: 25, badge: { transform: { bash: 'hex_bolt' } }, desc: 'Badge (max 1): Bash → Hex Bolt (3 dmg + Weaken 2). Less punch, but their next blow lands soft.', art: 'item_hexer_badge' },
   // ---- consumables (GDD v3 §6) ----
   apple: {
     id: 'apple', name: 'Apple', kind: 'consumable', w: 1, h: 1, weight: 1, desc: 'Ages as you fight: Fresh → Ripe → Spoiled.', art: 'item_apple',
@@ -199,6 +208,13 @@ export const ENEMIES: Record<string, EnemyDef> = {
     // a debuffer that punishes block-heavy builds with Corrosion
     pattern: [{ name: 'Corrode', attack: 3, status: 'corrosion', sValue: 2 }, { name: 'Sleepspore', status: 'sleep', sValue: 2 }, { name: 'Bog Bolt', attack: 8 }],
   },
+  // ---- night-only: things that wait on the dark road home (GDD v6 §fog) ----
+  wraith: {
+    id: 'wraith', name: 'Grave Wraith', hp: 22, art: 'enemy_wraith', essence: 1,
+    // chill rots your guard, then a heavy hit lands on the unblocked
+    pattern: [{ name: 'Chill Touch', attack: 6, status: 'corrosion', sValue: 1 }, { name: 'Fade', block: 8 }, { name: 'Soul Rend', attack: 12 }],
+    drop: { itemId: 'essence_vial', chance: 0.35 },
+  },
   // ---- raiders (village raids) ----
   warboss: {
     id: 'warboss', name: 'Goblin Warboss', hp: 45, art: 'enemy_warboss', essence: 3,
@@ -281,7 +297,7 @@ export const CRATE_TABLES: Record<string, CrateResult[]> = {
   ],
 };
 /** badges a crate can yield (ones you don't own yet are preferred) */
-export const CRATE_BADGES = ['marksman_badge', 'devout_badge', 'pyro_badge'];
+export const CRATE_BADGES = ['marksman_badge', 'devout_badge', 'warden_badge', 'hexer_badge', 'pyro_badge'];
 
 export const DESTINATIONS: Record<string, DestinationDef> = {
   woods: {
@@ -292,7 +308,8 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
     length: 5,
     weights: { combat: 3, gather: 4, event: 2, treasure: 1, campfire: 1 },
     enemies: ['slime', 'wolf', 'cutpurse'],
-    nightEnemies: ['shade', 'night_stalker', 'wolf', 'cutpurse'],
+    nightEnemies: ['shade', 'night_stalker', 'wolf', 'cutpurse', 'wraith'],
+    nightWeights: { combat: 4, campfire: 3, event: 2, treasure: 1 }, // forgiving woods: more places to rest
     elites: ['treant'],
     lootTable: [
       { itemId: 'coin_bag', weight: 4 },
@@ -322,7 +339,8 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
     weights: { combat: 5, event: 2, treasure: 2, gather: 1, campfire: 1 },
     finale: 'elite',
     enemies: ['goblin', 'red_goblin', 'slime', 'cutpurse', 'deserter'],
-    nightEnemies: ['shade', 'night_stalker', 'red_goblin', 'deserter'],
+    nightEnemies: ['shade', 'night_stalker', 'red_goblin', 'deserter', 'wraith'],
+    nightWeights: { combat: 6, campfire: 2, event: 1, treasure: 1 }, // the tower hunts you on the way down
     elites: ['brute', 'plated_knight'],
     lootTable: [
       { itemId: 'coin_bag', weight: 4 },
@@ -353,7 +371,8 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
     finale: 'elite',
     finaleBoss: 'king_croak',
     enemies: ['frog_soldier', 'hypno_toad', 'giant_snail', 'acid_snail', 'marsh_hexer'],
-    nightEnemies: ['night_stalker', 'hypno_toad', 'shade', 'marsh_hexer'],
+    nightEnemies: ['night_stalker', 'hypno_toad', 'shade', 'marsh_hexer', 'wraith'],
+    nightWeights: { combat: 5, campfire: 2, event: 2, treasure: 1 }, // the fen at night: thick and treacherous
     elites: ['stone_frog'],
     lootTable: [
       { itemId: 'coin_bag', weight: 4 },
@@ -407,6 +426,6 @@ export const BUILDINGS: Record<string, BuildingDef> = {
   },
 };
 
-export const STARTING_STASH = ['simple_sword', 'worn_shield', 'torch', 'healing_herbs', 'pyro_badge', 'fire_runestone', 'apple', 'potion_minor'];
+export const STARTING_STASH = ['simple_sword', 'worn_shield', 'torch', 'healing_herbs', 'pyro_badge', 'warden_badge', 'fire_runestone', 'apple', 'potion_minor'];
 export const STARTING_GOLD = 25;
 export const MAX_HP = 50;

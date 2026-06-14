@@ -1,6 +1,6 @@
 import { DESTINATIONS, SIDEKICKS, MULE_COST, ITEMS, ENEMIES } from './data';
 import {
-  G, generateExpedition, isNight, pick, rand, weightedPick, maybeCorrupt, extract,
+  G, generateExpedition, isNight, pick, rand, weightedPick, regenerateReturn, extract,
   spawnItem, autoPlace, destroyItem, perish, save, nodeById, reachable,
   consume, healPlayer, ageConsumables, carried,
 } from './state';
@@ -72,15 +72,11 @@ export function moveTo(nodeId: number) {
   campfireTending = false;
   const node = nodeById(nodeId);
 
-  if (exp.returning && node.cleared) {
-    if (maybeCorrupt(node)) {
-      noteText = 'Something followed you in the dark. The path you cleared has turned.';
-      fightNode({ corrupted: true });
-    } else {
-      noteText = 'You slip back through in the dark. Nothing stirs — this time.';
-    }
-  } else if (!node.cleared && (node.type === 'combat' || node.type === 'elite')) {
+  // both legs resolve a node the same way; the night map is just fresh, fogged encounters
+  if (!node.cleared && (node.type === 'combat' || node.type === 'elite')) {
     fightNode({ elite: node.type === 'elite' });
+  } else if (exp.returning && !node.cleared) {
+    noteText = 'You step into the dark, not knowing what waits.';
   }
   rerender();
 }
@@ -92,7 +88,8 @@ function maybeNightfall() {
   const node = currentNode();
   if (node && node.col === exp.cols - 1 && node.cleared) {
     exp.returning = true;
-    noteText = 'This is as deep as the path goes. Night falls — time to carry it all home.';
+    regenerateReturn(); // the way back is a fresh, fogged night gauntlet (GDD v6)
+    noteText = 'This is as deep as the path goes. Night falls — and the road home is not the one you walked in on.';
   }
 }
 
@@ -130,7 +127,7 @@ function dayPackSize(): number {
   return roll < tripleChance + doubleChance ? 2 : 1;
 }
 
-function fightNode(opts: { elite?: boolean; corrupted?: boolean } = {}) {
+function fightNode(opts: { elite?: boolean } = {}) {
   const dest = destDef();
   const exp = G.expedition!;
   const node = currentNode()!;
@@ -139,8 +136,8 @@ function fightNode(opts: { elite?: boolean; corrupted?: boolean } = {}) {
   if (opts.elite) {
     const boss = node.col === exp.cols - 1 && dest.finaleBoss ? dest.finaleBoss : pick(dest.elites);
     enemyIds = [boss];
-  } else if (opts.corrupted || isNight()) {
-    const count = 1 + rand(2); // 1-2 in the dark
+  } else if (isNight()) {
+    const count = 1 + rand(2); // 1-2 on the dark road home
     enemyIds = Array.from({ length: count }, () => pick(dest.nightEnemies));
   } else {
     const count = dayPackSize(); // weighted: gentle near home and early, packs build with depth
@@ -158,9 +155,9 @@ function fightNode(opts: { elite?: boolean; corrupted?: boolean } = {}) {
         exp.heat += dest.finaleBoss === enemyIds[0] ? 2 : 1;
         drops.push(dest.eliteReward);
         title = 'Its hoard is yours — if you can carry it.';
-      } else if (opts.corrupted) {
-        drops.push('essence_vial');
-        title = 'The corruption disperses, leaving something behind.';
+      } else if (isNight()) {
+        drops.push(weightedPick(dest.lootTable).itemId);
+        title = 'It falls. The dark gives up what it took.';
       } else {
         drops.push(weightedPick(dest.lootTable).itemId);
         title = 'Spoils of the fight.';
@@ -169,7 +166,7 @@ function fightNode(opts: { elite?: boolean; corrupted?: boolean } = {}) {
       for (const eid of enemyIds) {
         const enemy = ENEMIES[eid];
         if (enemy.drop && Math.random() < enemy.drop.chance) drops.push(enemy.drop.itemId);
-        if (enemy.essence && !opts.corrupted) drops.push('essence_vial');
+        if (enemy.essence) drops.push('essence_vial');
       }
       openOffer(title, drops);
       maybeNightfall();
