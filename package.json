@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "playtest": "node scripts/playtest.ts",
     "art": "node scripts/generate-art.mjs",
-    "art:bg": "node scripts/remove-backgrounds.mjs"
+    "art:bg": "node scripts/remove-backgrounds.mjs",
+    "art:resize": "node scripts/downscale.mjs"
   },
   "devDependencies": {
     "typescript": "^5.6.0",

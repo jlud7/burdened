@@ -2,9 +2,13 @@
 
 > **For the art agent (Joe's brother's Claude):** the whole job is three steps —
 > 1. `git checkout main && git pull`
-> 2. Ensure `.env` has `REPLICATE_API_TOKEN=r8_…`, then run **`npm run art && npm run art:bg`**
+> 2. Ensure `.env` has `REPLICATE_API_TOKEN=r8_…`, then run
+>    **`npm run art && npm run art:bg && npm run art:resize`**
 >    (`npm run art` reads `scripts/art-manifest.json` and generates only the PNGs that are missing,
->    so it's safe to re-run anytime; `art:bg` strips backgrounds).
+>    so it's safe to re-run anytime; `art:bg` strips backgrounds; `art:resize` shrinks everything to
+>    ≤320px). **Don't skip `art:resize`** — the model returns ~1024px/2MB images and the game only ever
+>    draws art at ~130px, so shipping the originals (≈100MB) makes the live build load slowly and fall
+>    back to the placeholder SVGs. The resize step is pure Node, no token needed, and safe to re-run.
 > 3. `git add public/art && git commit -m "art: new sprites" && git push`
 >
 > That's it — the game auto-uses any PNG in `public/art/`. The table below is just the human view of
@@ -19,6 +23,7 @@ in-style **SVG placeholder**, so the game is playable without it — these just 
 # .env at repo root must contain: REPLICATE_API_TOKEN=r8_...
 npm run art -- <id1> <id2> ...   # generate specific ids (skips ones already present)
 npm run art:bg                   # strip backgrounds on the new PNGs
+npm run art:resize               # shrink every PNG to ≤320px — don't skip this
 git add public/art && git commit -m "art: <what>" && git push
 ```
 
