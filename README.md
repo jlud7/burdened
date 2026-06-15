@@ -58,9 +58,10 @@ PNGs land in `public/art/` and the game uses them automatically — any id witho
 
 3. ```sh
    npm run art:bg            # strip backgrounds from sprites (851-labs/background-remover)
+   npm run art:resize        # shrink every PNG to ≤320px (run last; safe to re-run)
    ```
 
-   Characters, enemies, items, cards and buildings become transparent cutouts that float on the game's own UI; scene art (destinations, run summaries) keeps its painted background. New generations should be downscaled (`sips -Z 320 public/art/<id>.png`) and then stripped.
+   Characters, enemies, items, cards and buildings become transparent cutouts that float on the game's own UI; scene art (destinations, run summaries) keeps its painted background. The model returns ~1024px images, but the game never draws art larger than ~130px — so `art:resize` downscales everything to 320px (pure Node, no deps), keeping the shipped art a few MB instead of ~100MB. `art:bg` already resizes the sprites it strips; `art:resize` is the catch-all that also covers the kept-background scenes. Skipping it is what made the live build serve placeholder SVGs (the real PNGs were too heavy to load).
 
 ## How to play
 

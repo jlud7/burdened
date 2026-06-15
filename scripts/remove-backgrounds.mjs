@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { downscaleFile } from './downscale.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const artDir = resolve(root, 'public/art');
@@ -75,7 +76,12 @@ async function removeBackground(id) {
   if (pred.status !== 'succeeded') throw new Error(`prediction ${pred.status}: ${pred.error ?? ''}`);
   const url = Array.isArray(pred.output) ? pred.output[0] : pred.output;
   const img = await fetch(url, { signal: AbortSignal.timeout(120_000) });
-  writeFileSync(resolve(artDir, `${id}.png`), Buffer.from(await img.arrayBuffer()));
+  const out = resolve(artDir, `${id}.png`);
+  writeFileSync(out, Buffer.from(await img.arrayBuffer()));
+  // the bg-remover returns full-res — shrink to the game's on-screen size so we
+  // don't ship multi-megabyte sprites (the original sin behind tiny placeholder
+  // art showing instead of the real PNGs on the live build).
+  downscaleFile(out);
 }
 
 const only = process.argv.slice(2);
