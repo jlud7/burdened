@@ -607,7 +607,7 @@ export function combatDrop(uid: number) {
   const inst = G.items.find((i) => i.uid === uid);
   if (!inst || inst.grid === 'stash') return;
   const kind = ITEMS[inst.itemId].kind;
-  if (kind === 'gear' || kind === 'badge') return;
+  if (kind === 'badge' || (kind === 'gear' && inst.grid === 'equip')) return;
   destroyItem(uid);
   floatText(document.getElementById('player-box'), 'lighter already', 'ft-block');
   syncBurdens();

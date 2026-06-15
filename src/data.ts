@@ -263,7 +263,7 @@ export const WEIGHT_TIERS: { at: number; cardId: string; label: string }[] = [
   { at: 0.75, cardId: 'heavily_encumbered', label: 'Heavily Encumbered' },
   { at: 1.0, cardId: 'complete_exhaustion', label: 'Overencumbered' },
 ];
-export const BURDEN_COPIES = 2;
+export const BURDEN_COPIES = 1; // one curse per crossed tier — two retain energy-drains stacked was devastating
 
 export const CORRUPTION_NIGHT = 0.3; // fewer forced ambushes home — v5 curses/clutter already punish the loaded return (0.45 → 0.35 → 0.30)
 export const TORCH_CORRUPTION_BONUS = 0.12; // a lit torch matters more now

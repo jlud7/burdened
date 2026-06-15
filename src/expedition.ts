@@ -473,12 +473,12 @@ function maybeCloseOffer() {
   }
 }
 
-/** drop a carried item mid-run (gear and badges can't be abandoned) */
+/** drop a carried item mid-run (badges and your equipped weapon/shield can't be abandoned) */
 export function dropLoot(uid: number) {
   const inst = G.items.find((i) => i.uid === uid);
   if (!inst || inst.grid === 'stash') return;
   const kind = ITEMS[inst.itemId].kind;
-  if (kind === 'gear' || kind === 'badge') return;
+  if (kind === 'badge' || (kind === 'gear' && inst.grid === 'equip')) return;
   destroyItem(uid);
   if (pendingDropUid === uid) pendingDropUid = null;
   rerender();
@@ -497,7 +497,7 @@ export function dropAndRetry(entryIdx: number, uid: number) {
   const inst = G.items.find((i) => i.uid === uid);
   if (!inst || inst.grid === 'stash') return;
   const kind = ITEMS[inst.itemId].kind;
-  if (kind === 'gear' || kind === 'badge') return;
+  if (kind === 'badge' || (kind === 'gear' && inst.grid === 'equip')) return;
   destroyItem(uid);
   if (pendingDropUid === uid) pendingDropUid = null;
   retryLoot(entryIdx);

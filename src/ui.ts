@@ -136,7 +136,8 @@ export function renderGrid(
   for (const inst of itemsOn(grid)) {
     const def = ITEMS[inst.itemId];
     const d = dims(inst);
-    const droppableKind = def.kind !== 'gear' && def.kind !== 'badge';
+    // droppable: anything but a badge or the weapon/shield you currently have equipped
+    const droppableKind = def.kind !== 'badge' && !(def.kind === 'gear' && inst.grid === 'equip');
     const clickable = opts.itemAction && (!opts.itemActionDroppableOnly || droppableKind);
     const act = clickable ? `data-action="${opts.itemAction}" data-arg="${inst.uid}"` : '';
     const stage = stageOf(inst);
