@@ -2588,6 +2588,32 @@ const Snd={on:true,cx:null,
    for(let q=Math.ceil(this.beat-1e-6);q<this.beat+b-1e-6;q++){const at=this.nt+(q-this.beat)*sp;if(s.bs.length){const r=s.bs[(q>>2)%s.bs.length];this.tone(N(q%4===2?r+7:r),at,.22,q%2?0.0001:.16,'triangle',0,this.mg);if(q%2)for(const h of[12,16,19])this.tone(N(r+h),at,.1,.03,'triangle',0,this.mg)}}
    this.nt+=b*sp;this.beat+=b;if(++this.i>=s.p.length){this.i=0;this.beat=0;if(!s.bs.length)this.nt+=sp}}}};
 
+/* ===================== practice players ===================== */
+const BOTN=['Bot Jingle','Bot Tinsel','Bot Figgy'];
+const BOTD=(()=>{const j=()=>Math.random()*8-4,R=(v)=>clamp(Math.round(v+j()),0,1000);
+ const o=(c,w,x,y,a,b=a,s=0,e=TAU)=>{const p=[c,w];for(let i=0;i<=22;i++){const t=s+(e-s)*i/22;p.push(R(x+Math.cos(t)*a),R(y+Math.sin(t)*b))}return p};
+ const l=(c,w,...q)=>{const p=[c,w];for(let i=0;i<q.length-2;i+=2)for(let k=0;k<6;k++)p.push(R(lerp(q[i],q[i+2],k/6)),R(lerp(q[i+1],q[i+3],k/6)));p.push(q[q.length-2],q[q.length-1]);return p};
+ const dot=(c,w,x,y)=>[c,w,x,y];
+ const sun=(x,y)=>[o(4,30,x,y,60),...[0,1,2,3,4,5,6,7].map(i=>l(4,14,x+Math.cos(i*.785)*90,y+Math.sin(i*.785)*90,x+Math.cos(i*.785)*135,y+Math.sin(i*.785)*135))];
+ const tree=(x,y,k)=>[l(2,16,x,y-420*k,x-120*k,y-250*k,x-60*k,y-250*k,x-180*k,y-90*k,x+180*k,y-90*k,x+60*k,y-250*k,x+120*k,y-250*k,x,y-420*k),l(5,30*Math.max(k,.5),x,y-80*k,x,y)];
+ const st=(x,y,r)=>{const q=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i*TAU*2/5;q.push(x+Math.cos(a)*r,y+Math.sin(a)*r)}return l(4,14,...q)};
+ return[
+ ['A snowman getting a tan',()=>[...sun(800,180),o(0,14,450,720,190,170),o(0,14,450,420,125),l(0,30,350,390,430,390),l(0,30,475,390,555,390),l(0,14,430,385,475,385),l(4,18,450,440,540,460),o(0,14,450,465,60,40,.4,2.7),l(5,14,280,650,150,540),l(5,14,620,650,760,560),l(1,14,60,900,940,900)]],
+ ['A Christmas tree at the beach',()=>[...sun(190,190),...tree(520,760,1.2),st(520,235,55),dot(1,64,450,560),dot(3,64,590,620),dot(6,64,520,420),l(4,30,60,780,940,780),l(3,14,60,870,160,840,260,870,360,840,460,870,560,840,660,870,760,840,860,870,940,845)]],
+ ['The star falling off the tree',()=>[...tree(400,880,1.6),dot(1,64,330,600),dot(3,64,470,690),st(760,540,85),l(0,14,560,240,620,300),l(0,14,630,270,680,350),l(0,14,560,320,650,420),o(0,14,745,530,6),o(0,14,780,530,6),o(0,14,762,572,14)]],
+ ['Burnt cookies on fire',()=>[o(0,14,500,780,360,90),o(5,64,360,720,70,45),o(5,64,620,720,70,45),dot(0,30,340,715),dot(0,30,390,730),dot(0,30,600,715),dot(0,30,650,728),...[330,480,640].flatMap((x,i)=>[l(1,30,x-70,640,x-50,480,x-15,560,x+10,380-i*20,x+40,550,x+75,470,x+70,640),l(4,30,x-25,640,x,530,x+30,640)]),l(0,14,300,250,340,190,290,130,330,70),l(0,14,660,230,700,170,650,110,690,50)]],
+ ["The world's smallest Christmas tree",()=>[l(5,30,120,760,880,760),l(5,30,200,760,200,960),l(5,30,800,760,800,960),...tree(400,745,.32),dot(1,30,400,605),o(0,30,430,640,170),l(0,64,555,765,700,900),l(1,14,620,200,480,430),l(1,14,470,360,480,430,545,395)]],
+ ['A snowball with feelings',()=>[o(3,14,500,480,300),dot(0,64,400,420),dot(0,64,600,420),l(0,14,330,330,430,360),l(0,14,670,330,570,360),o(0,14,500,680,110,80,3.5,5.9),o(3,30,385,540,14,30),o(3,30,380,640,14,30),o(3,30,620,560,14,30),l(3,14,100,850,300,830,700,850,900,835)]]]})();
+const BOTT=['What the dog saw last night','Dad wrapping a present','The last cookie on the plate','Grandma on the dance floor','A very suspicious snowman','Christmas morning before coffee','The family photo gone wrong','Something from the back of the fridge','An elf on vacation','Santa after one too many cookies','The neighbor who never takes the lights down','A present for someone you barely know','Uncle Larry on the ice','Carolers who will not leave','A reindeer in the kitchen','Snow day gone wrong'];
+let bs={};const hasBots=()=>G.pl.some(p=>p.bot);
+function toggleBots(){if(hasBots())G.pl=G.pl.filter(p=>!p.bot);else{if(G.pl.length>MAXP-3)G.pl=G.pl.filter(isOn);BOTN.forEach((n,i)=>{if(G.pl.length>=MAXP)return;let a=[3,7,4][i];while(G.pl.some(q=>q.a===a))a=(a+1)%10;const id='bot'+i;G.pl.push({id,n,a,sc:0,seen:0,bot:1});hop[id]=T+i*.12});Snd.fx('join',2)}save();push()}
+function botPrompt(p){let f=BOTD.map((_,i)=>i).filter(i=>!(G.bd||[]).includes(i));if(!f.length){G.bd=[];f=BOTD.map((_,i)=>i)}p.bk=f[Math.random()*f.length|0];(G.bd=G.bd||[]).push(p.bk);const t=BOTD[p.bk][0];G.used.push(t);p.pr=[t]}
+function botTick(){if(!/draw|write|vote/.test(G.ph))return;for(const p of expected()){if(!p.bot||p.id in G.subs)continue;const k=p.id+G.rid;if(!bs[k])bs[k]=G.pt+(G.ph==='write'?7:5)+Math.random()*8;if(G.pt<bs[k])continue;
+ if(G.ph==='draw')G.subs[p.id]={i:0,s:cleanStrokes(BOTD[p.bk||0][1]())};
+ else if(G.ph==='write'){const u=Object.values(G.subs),f=BOTT.filter(t=>!u.includes(t)&&!(G.bt||[]).includes(t)),t=(f.length?f:BOTT)[Math.random()*(f.length||BOTT.length)|0];G.bt=[...(G.bt||[]),t].slice(-9);G.subs[p.id]=t}
+ else{const f=G.opts.map((o,i)=>i).filter(i=>!G.opts[i].by.includes(p.id));G.subs[p.id]=f[Math.random()*f.length|0]}
+ hop[p.id]=T;Snd.fx('done',Object.keys(G.subs).length);save();push()}}
+
 /* ===================== TV / host ===================== */
 let G=null,net=null,cv,cx,W=1600,H=1000,S=1,bg=null,btns=[],T=0,last=0,conf=[],flakes=[],curArt=null,galArts=[],ds={},hop={},treeX=null,treeS=1,showUrl=false,paused=false,seq=0,hbt=0,tickS=-1,lastStep=-1,qrCv=null,menuOpen=false;
 const SPD=[['Relaxed timers',1.6],['Quick timers',1],['No timers',0]],MAXP=10;
@@ -2596,13 +2622,13 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i]
 const clean=(s,n)=>String(s==null?'':s).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim().slice(0,n);
 /* make typed tags look like the real ones: straight quotes, no shouting, no end punctuation, capital first */
 const tidy=s=>{let t=clean(s,48).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2026/g,'...').replace(/[.!,;:\s]+$/,'').trim();if(/[A-Z]{2}/.test(t)&&t===t.toUpperCase())t=t.toLowerCase();return t.replace(/[a-z\u00e0-\u00fe]/i,c=>c.toUpperCase())};
-const P=id=>G.pl.find(p=>p.id===id),isOn=p=>p&&Date.now()-p.seen<16000;
+const P=id=>G.pl.find(p=>p.id===id),isOn=p=>p&&(p.bot||Date.now()-p.seen<16000);
 function newGame(){const L='BCDFGHJKLMNPRSTVWXZ';let code='';for(let i=0;i<4;i++)code+=L[Math.random()*L.length|0];return{code,ph:'lobby',rid:Date.now().toString(36),left:-1,dur:0,pt:0,pl:[],round:0,rounds:1,speed:0,queue:[],cur:null,subs:{},rej:{},opts:[],gal:[],used:[],gain:null,at:Date.now()}}
 function setPh(ph,secs){G.ph=ph;G.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,4);G.pt=0;G.subs={};G.rej={};G.closing=0;G.alldone=0;const k=SPD[G.speed][1];G.dur=G.left=secs&&k?secs*k:-1;tickS=-1;lastStep=-1;G.gain=null;save();push()}
 let lastSave=0;function save(){G.at=Date.now();store.set('rg-host',G)}
 function pickPrompts(n){const o=[];while(o.length<n){let f=PROMPTS.filter(p=>!G.used.includes(p));if(!f.length){G.used=[];f=PROMPTS.slice()}const p=f[Math.random()*f.length|0];G.used.push(p);o.push(p)}return o}
 function startGame(){for(const p of G.pl)p.sc=0;ds={};G.round=0;G.gal=[];galArts=[];G.pl=G.pl.filter(p=>isOn(p));nextRound()}
-function nextRound(){G.round++;for(const p of G.pl)p.pr=pickPrompts(3);G.queue=[];setPh('draw',85);Snd.play('deck')}
+function nextRound(){G.round++;for(const p of G.pl)if(p.bot)botPrompt(p);for(const p of G.pl)if(!p.bot)p.pr=pickPrompts(3);G.queue=[];setPh('draw',85);Snd.play('deck')}
 function nextDrawing(){if(!G.queue.length){if(G.round<G.rounds){setPh('scores');Snd.play('jingle')}else{setPh('final');Snd.play('jingle');Snd.fx('win')}return}
  G.cur=G.queue.shift();curArt=new Art(G.cur.s);setPh('write',55);Snd.play('wish')}
 function expected(){return G.pl.filter(p=>isOn(p)&&!(G.cur&&(G.ph==='write'||G.ph==='vote')&&G.cur.id===p.id))}
@@ -2629,7 +2655,7 @@ function onPhone(d){const id=clean(d.id,24);if(!id)return;
  if(d.t==='look'){push();return}
  let p=P(id);
  if(d.t==='join'){const was=p&&isOn(p);if(!p){if(G.pl.length>=MAXP){const i=G.ph==='lobby'?G.pl.findIndex(q=>!isOn(q)):-1;if(i<0){net.send({t:'full',id});return}G.pl.splice(i,1)}
-   let a=clamp(d.a|0,0,9);while(G.pl.some(q=>q.a===a))a=(a+1)%10;p={id,n:clean(d.n,12)||'Player',a,sc:0,seen:Date.now()};if(G.ph==='draw')p.pr=pickPrompts(3);G.pl.push(p);hop[id]=T;Snd.fx('join',G.pl.length);save();push()}
+   let a=clamp(d.a|0,0,9);while(G.pl.some(q=>q.a===a))a=(a+1)%10;p={id,n:clean(d.n,12)||'Player',a,sc:0,seen:Date.now()};if(G.ph==='draw')p.pr=pickPrompts(3);const bi=G.pl.findIndex(q=>q.bot);bi<0?G.pl.push(p):G.pl.splice(bi,0,p);hop[id]=T;Snd.fx('join',G.pl.length);save();push()}
   else{p.seen=Date.now();if(!was)push()}return}
  if(!p)return;p.seen=Date.now();
  if(d.t==='go'){if(G.pl[0]&&G.pl[0].id===id)mainAction();return}
@@ -2643,7 +2669,7 @@ function onPhone(d){const id=clean(d.id,24);if(!id)return;
 function canStart(){return G.pl.filter(isOn).length>=3}
 function mainAction(){if(G.ph==='lobby'&&canStart())startGame();else if(G.ph==='final'&&G.pt>3){setPh('lobby');Snd.play('jingle')}}
 const REV=3.9,REAL=7;
-function tick(dt){if(!G||paused)return;G.pt+=dt;hbt+=dt;if(hbt>3)push();
+function tick(dt){if(!G||paused)return;G.pt+=dt;hbt+=dt;botTick();if(hbt>3)push();
  if(/draw|write|vote/.test(G.ph)){const ex=expected(),all=ex.length&&ex.every(p=>p.id in G.subs);if(all){G.alldone+=dt;if(G.alldone>1.1&&G.pt>3){endPhase();return}}else G.alldone=0;
   if(G.left>=0){const b=Math.ceil(G.left);G.left=Math.max(0,G.left-dt);const n=Math.ceil(G.left);if(n!==b&&n<=5&&n>0)Snd.fx('tick',n);if(G.left<=0){if(!G.closing)push();G.closing+=dt;if(G.closing>2.4)endPhase()}}}
  if(G.ph==='write'){const m=[[.55,'thud'],[1.55,'whoosh'],[1.75,'pop']];m.forEach(([t,k])=>{if(G.pt>=t&&G.pt-dt<t)Snd.fx(k)})}
@@ -2695,7 +2721,7 @@ function lobby(){const c=cx,q=Math.min(1,H/1000);treeTo(W-255,(H-220)/900);
  if(showUrl){c.fillStyle='rgba(8,30,28,.9)';rr(c,x-325,y+s+46,650,56,16);c.fill();block(c,(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,''),x,y+s+74,620,50,32,'#ffe3a1')}
  const n=G.pl.filter(isOn).length,by=Math.max(y+s+116,H-330);const up=net&&net.up;
  if(up)button(x-205,by,410,78,n<3?(n?`Waiting for ${3-n} more`:'Scan to join'):'Start the game',mainAction,{dis:n<3,sz:36});else txt(c,'Connecting to the internet…',x,by+38,32,'#f3cf7a');
- const o={col:'#17504a',dk:'#0a2927',sz:24};button(40,H-318,250,54,G.rounds===1?'1 round':'2 rounds',()=>{G.rounds=3-G.rounds;save()},o);button(40,H-388,250,54,SPD[G.speed][0],()=>{G.speed=(G.speed+1)%3;save()},o);button(304,H-318,190,54,showUrl?'Hide address':"Can't scan?",()=>{showUrl=!showUrl},o)}
+ const o={col:'#17504a',dk:'#0a2927',sz:24};button(40,H-318,250,54,G.rounds===1?'1 round':'2 rounds',()=>{G.rounds=3-G.rounds;save()},o);button(40,H-388,250,54,SPD[G.speed][0],()=>{G.speed=(G.speed+1)%3;save()},o);button(304,H-318,190,54,showUrl?'Hide address':"Can't scan?",()=>{showUrl=!showUrl},o);button(304,H-388,250,54,hasBots()?'Remove bots':'Practice with bots',toggleBots,o)}
 function treeTo(x,s,k=.07){if(treeX==null){treeX=x;treeS=s}treeX+=(x-treeX)*k;treeS+=(s-treeS)*k}
 const areaT=()=>228,areaB=()=>H-262;
 function drawPh(){treeTo(W-235,(H-240)/900);heading('Draw it on your phone');timer();const t=T;const k=Math.min((areaB()-areaT())/520,1.15),x=W/2-20,y=areaB()+16;
