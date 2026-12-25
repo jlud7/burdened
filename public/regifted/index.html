@@ -2359,107 +2359,129 @@ var qrcode = function() {
 }));
 </script>
 <script>"use strict";{
-/* easy to draw, funny to read: a clear subject with a detail the drawing can't quite give away */
-const PROMPTS=`Grandma cheating at cards
-Dad pretending to read the instructions
-A snowman who knows too much
-The cat that did it
-Santa lying about his weight
-An elf quitting his job
-Rudolph's jealous brother
-Mom hiding from everyone
-A gingerbread man with regrets
-The dog's Christmas list
-Santa's first day on the job
-A reindeer who failed flying school
-Grandpa winning an argument with the TV
-A penguin who is lost
-Uncle stuck in the baby gate
-A turkey with a plan
-The elf nobody likes
-A snowman going through a breakup
-Dad's shortcut
-Santa realizing he forgot Ohio
-A mouse with a gambling problem
-Grandma's getaway car
-The worst mall Santa
-A nutcracker on his day off
-Mom's third cup of coffee
-A baby who runs the house
-Santa's landlord
-The cousin who bites
-A reindeer calling in sick
-A polar bear on vacation
-Dad carving the turkey with confidence
-Mrs. Claus finally snapping
-A snowman's worst enemy
-An elf who got too much power
-The world's laziest ghost
-Santa meeting his biggest fan
-A cat judging your gift
-A cookie's last words
-Grandpa's new dance
-The neighbor's revenge
-Santa's gym selfie
-A reindeer's driving test
-Dad losing a fight with a box
-The dog wearing Mom's sweater
-A snowman pretending to be a person
-The toy that came alive
-An elf eating lunch alone
-A squirrel with a grudge
-Santa getting pulled over
-A teenager being asked to smile
-Grandma's secret tattoo
-The present that moved
-A moose at the front door
-A snowman hiring a lawyer
-Dad doing his own haircut
-An owl who can't sleep
-Santa's embarrassing baby photo
-The pie nobody will admit to dropping
-A penguin's job interview
-A goose who wants your sandwich
-The elf who peaked in high school
-A toddler with a marker
-Santa trying to parallel park
-A reindeer who won't stop talking
-Mom's face when she opened it
-An angry gingerbread landlord
-The cat's plan for the tree
-A snowman at the doctor
-Grandpa fixing the Wi-Fi
-Two elves in a trench coat
-A dog who thinks he's a reindeer
-Santa stuck in a group chat
-A chicken who escaped dinner
-Aunt who brought her own food
-A bear who woke up too early
-Dad seeing the electric bill
-An elf's terrible boss
-A fish who asked for legs
-Santa's backup reindeer
-The baby stealing Christmas
-A snowman's awkward high five
-Grandma on a motorcycle for some reason
-A mouse who is over it
-Santa after four coffees
-The uncle who brought a drone
-A sheep in an ugly sweater
-Dad saying it'll fit in the car
-A frog who believes in himself
-A penguin with a secret
-The robot who ruined Christmas
-Santa asking for directions
-A cow at a fancy party
-A reindeer with stage fright
-The elf who eats the evidence
-Mom winning at everything
-A snowman who won't leave
-An octopus doing the dishes
-A pigeon delivering your package
-Grandpa's emergency nap
-A dinosaur trying to be polite`.split('\n');
+const PROMPTS=`Mistletoe
+Icicle
+Christmas turkey
+Toy soldier
+Angel
+The Grinch
+Fruitcake
+The Nutcracker
+Manger
+Christmas lights
+Sledding
+Santa's sack
+Eggnog
+Candy cane
+The Little Drummer Boy
+Santa's hat
+Santa's boots
+Milk and cookies
+Mrs. Claus
+The North Pole
+Waiting for Santa
+Opening presents
+Santa's workshop
+Christmas ham
+Christmas pajamas
+Wreath
+Caroling
+Hanging Christmas lights
+Ornaments
+Reindeer
+Santa's sleigh
+Elf
+Stuck in the chimney
+Gingerbread house
+Gingerbread man
+Stocking
+Snowball fight
+Snow globe
+Ugly Christmas sweater
+Hot chocolate
+Ice skating
+Making a snowman
+Snow angel
+Wrapping paper
+Advent calendar
+Naughty list
+Lump of coal
+Letter to Santa
+Christmas dinner
+Fireplace
+Polar bear
+Penguin
+Jingle bells
+Three wise men
+Cutting down the tree
+Black Friday
+Regifting
+Secret Santa
+Kissing under the mistletoe
+Reindeer on the roof
+Shoveling snow
+Snow day
+Frosty the Snowman
+Rudolph the Red-Nosed Reindeer
+Jingle Bell Rock
+Silent Night
+Deck the Halls
+White Christmas
+Blue Christmas
+Let It Snow
+Winter Wonderland
+The Twelve Days of Christmas
+A partridge in a pear tree
+Five golden rings
+Grandma Got Run Over by a Reindeer
+All I Want for Christmas Is You
+Santa Claus Is Comin' to Town
+I Saw Mommy Kissing Santa Claus
+All I Want for Christmas Is My Two Front Teeth
+Baby, It's Cold Outside
+Santa Baby
+Here Comes Santa Claus
+We Three Kings
+O Holy Night
+Joy to the World
+Away in a Manger
+Up on the Housetop
+Rockin' Around the Christmas Tree
+I Want a Hippopotamus for Christmas
+Feliz Navidad
+Home Alone
+Kevin screaming in the mirror
+Paint cans down the stairs
+The Polar Express
+A Charlie Brown Christmas
+Charlie Brown's sad little tree
+Buddy the Elf
+Spaghetti with maple syrup
+Buddy stuck in the revolving door
+Son of a nutcracker
+You'll shoot your eye out
+Tongue stuck to the flagpole
+The leg lamp
+The pink bunny suit
+Too many lights on the Griswold house
+A squirrel in the Christmas tree
+Cousin Eddie's RV
+The Grinch stealing Christmas
+The Grinch's heart growing three sizes
+Max the dog with one antler
+It's a Wonderful Life
+Every time a bell rings
+Die Hard
+Bah humbug
+Ebenezer Scrooge
+Tiny Tim
+The Ghost of Christmas Past
+Jack Skellington
+The Santa Clause
+Miracle on 34th Street
+The Island of Misfit Toys
+The Abominable Snowman
+Keep the change, ya filthy animal`.split('\n');
 
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const eo=t=>1-Math.pow(1-clamp(t),3),eio=t=>(t=clamp(t),t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2);
@@ -2599,13 +2621,13 @@ const BOTD=(()=>{const j=()=>Math.random()*8-4,R=(v)=>clamp(Math.round(v+j()),0,
  const tree=(x,y,k)=>[l(2,16,x,y-420*k,x-120*k,y-250*k,x-60*k,y-250*k,x-180*k,y-90*k,x+180*k,y-90*k,x+60*k,y-250*k,x+120*k,y-250*k,x,y-420*k),l(5,30*Math.max(k,.5),x,y-80*k,x,y)];
  const st=(x,y,r)=>{const q=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i*TAU*2/5;q.push(x+Math.cos(a)*r,y+Math.sin(a)*r)}return l(4,14,...q)};
  return[
- ['A snowman on spring break',()=>[...sun(800,180),o(0,14,450,720,190,170),o(0,14,450,420,125),l(0,30,350,390,430,390),l(0,30,475,390,555,390),l(0,14,430,385,475,385),l(4,18,450,440,540,460),o(0,14,450,465,60,40,.4,2.7),l(5,14,280,650,150,540),l(5,14,620,650,760,560),l(1,14,60,900,940,900)]],
- ['A tree that moved to Florida',()=>[...sun(190,190),...tree(520,760,1.2),st(520,235,55),dot(1,64,450,560),dot(3,64,590,620),dot(6,64,520,420),l(4,30,60,780,940,780),l(3,14,60,870,160,840,260,870,360,840,460,870,560,840,660,870,760,840,860,870,940,845)]],
- ['The star who quit',()=>[...tree(400,880,1.6),dot(1,64,330,600),dot(3,64,470,690),st(760,540,85),l(0,14,560,240,620,300),l(0,14,630,270,680,350),l(0,14,560,320,650,420),o(0,14,745,530,6),o(0,14,780,530,6),o(0,14,762,572,14)]],
- ['Mom\'s secret recipe',()=>[o(0,14,500,780,360,90),o(5,64,360,720,70,45),o(5,64,620,720,70,45),dot(0,30,340,715),dot(0,30,390,730),dot(0,30,600,715),dot(0,30,650,728),...[330,480,640].flatMap((x,i)=>[l(1,30,x-70,640,x-50,480,x-15,560,x+10,380-i*20,x+40,550,x+75,470,x+70,640),l(4,30,x-25,640,x,530,x+30,640)]),l(0,14,300,250,340,190,290,130,330,70),l(0,14,660,230,700,170,650,110,690,50)]],
- ['Dad\'s idea of a big tree',()=>[l(5,30,120,760,880,760),l(5,30,200,760,200,960),l(5,30,800,760,800,960),...tree(400,745,.32),dot(1,30,400,605),o(0,30,430,640,170),l(0,64,555,765,700,900),l(1,14,620,200,480,430),l(1,14,470,360,480,430,545,395)]],
- ['A snowball who got dumped',()=>[o(3,14,500,480,300),dot(0,64,400,420),dot(0,64,600,420),l(0,14,330,330,430,360),l(0,14,670,330,570,360),o(0,14,500,680,110,80,3.5,5.9),o(3,30,385,540,14,30),o(3,30,380,640,14,30),o(3,30,620,560,14,30),l(3,14,100,850,300,830,700,850,900,835)]]]})();
-const BOTT=['Grandpa before his coffee','The uncle nobody invited','Dad fixing it himself','What the dog saw','An elf with big dreams','Santa on his day off','A very suspicious cookie','Mom on December 26','The neighbor who waves too much','A snowman in witness protection','Grandma after the eggnog ran out','The babysitter giving up','A reindeer with opinions','The cat plotting something','A cousin who won\'t share','The last guy picked for the team'];
+ ['Frosty on vacation',()=>[...sun(800,180),o(0,14,450,720,190,170),o(0,14,450,420,125),l(0,30,350,390,430,390),l(0,30,475,390,555,390),l(0,14,430,385,475,385),l(4,18,450,440,540,460),o(0,14,450,465,60,40,.4,2.7),l(5,14,280,650,150,540),l(5,14,620,650,760,560),l(1,14,60,900,940,900)]],
+ ['Christmas in Hawaii',()=>[...sun(190,190),...tree(520,760,1.2),st(520,235,55),dot(1,64,450,560),dot(3,64,590,620),dot(6,64,520,420),l(4,30,60,780,940,780),l(3,14,60,870,160,840,260,870,360,840,460,870,560,840,660,870,760,840,860,870,940,845)]],
+ ['The star on top of the tree',()=>[...tree(400,880,1.6),dot(1,64,330,600),dot(3,64,470,690),st(760,540,85),l(0,14,560,240,620,300),l(0,14,630,270,680,350),l(0,14,560,320,650,420),o(0,14,745,530,6),o(0,14,780,530,6),o(0,14,762,572,14)]],
+ ['Burnt Christmas cookies',()=>[o(0,14,500,780,360,90),o(5,64,360,720,70,45),o(5,64,620,720,70,45),dot(0,30,340,715),dot(0,30,390,730),dot(0,30,600,715),dot(0,30,650,728),...[330,480,640].flatMap((x,i)=>[l(1,30,x-70,640,x-50,480,x-15,560,x+10,380-i*20,x+40,550,x+75,470,x+70,640),l(4,30,x-25,640,x,530,x+30,640)]),l(0,14,300,250,340,190,290,130,330,70),l(0,14,660,230,700,170,650,110,690,50)]],
+ ['The tiniest Christmas tree',()=>[l(5,30,120,760,880,760),l(5,30,200,760,200,960),l(5,30,800,760,800,960),...tree(400,745,.32),dot(1,30,400,605),o(0,30,430,640,170),l(0,64,555,765,700,900),l(1,14,620,200,480,430),l(1,14,470,360,480,430,545,395)]],
+ ['A lonely Christmas',()=>[o(3,14,500,480,300),dot(0,64,400,420),dot(0,64,600,420),l(0,14,330,330,430,360),l(0,14,670,330,570,360),o(0,14,500,680,110,80,3.5,5.9),o(3,30,385,540,14,30),o(3,30,380,640,14,30),o(3,30,620,560,14,30),l(3,14,100,850,300,830,700,850,900,835)]]]})();
+const BOTT=['Jack Frost','Christmas morning','The Christmas Star','Santa\'s vacation','Christmas Eve','Last Christmas','Silver Bells','Cookies for Santa','Do You Hear What I Hear','Sleigh Ride','A Christmas Carol','Holly Jolly Christmas','Carol of the Bells','White Elephant','The First Noel','Christmas at Grandma\'s'];
 let bs={};const hasBots=()=>G.pl.some(p=>p.bot);
 function toggleBots(){if(hasBots())G.pl=G.pl.filter(p=>!p.bot);else{if(G.pl.length>MAXP-3)G.pl=G.pl.filter(isOn);BOTN.forEach((n,i)=>{if(G.pl.length>=MAXP)return;let a=[3,7,4][i];while(G.pl.some(q=>q.a===a))a=(a+1)%10;const id='bot'+i;G.pl.push({id,n,a,sc:0,seen:0,bot:1});hop[id]=T+i*.12});Snd.fx('join',2)}save();push()}
 function botPrompt(p){let f=BOTD.map((_,i)=>i).filter(i=>!(G.bd||[]).includes(i));if(!f.length){G.bd=[];f=BOTD.map((_,i)=>i)}p.bk=f[Math.random()*f.length|0];(G.bd=G.bd||[]).push(p.bk);const t=BOTD[p.bk][0];G.used.push(t);p.pr=[t]}
@@ -2840,9 +2862,9 @@ function pad(p){const pr=St.pr[me.id]||['A present'];const sv=store.get('rg-d');
  t2.append($('button',{class:'alt',textContent:'Undo',onclick:()=>{drawing.st.pop();re();keep()}}));let arm=0;t2.append($('button',{class:'alt',textContent:'Clear',onclick:e=>{if(Date.now()-arm<2500){drawing.st=[];re();keep();e.target.textContent='Clear'}else{arm=Date.now();e.target.textContent='Sure?';setTimeout(()=>e.target.textContent='Clear',2500)}}}));
  const send=$('button',{id:'send',textContent:'Wrap it up',onclick:()=>submit({i:drawing.i,s:drawing.st})});
  const box=$('div',{id:'draw'},$('div',{class:'tag prompt'},lab,sw),c,cols,t2,send),bh=bar();show(bh,box);size();window.onresize=()=>{if(document.body.contains(c))size()}}
-function write(){const i=$('input',{id:'fake',maxLength:48,autocomplete:'off',enterKeyHint:'send',value:txtDraft[St.rid]||'','aria-label':'Your fake tag',placeholder:'e.g. Dad blaming the dog'});const rid=St.rid;i.oninput=()=>{txtDraft[rid]=i.value;e.textContent='';b.disabled=!i.value.trim()};
+function write(){const i=$('input',{id:'fake',maxLength:48,autocomplete:'off',enterKeyHint:'send',value:txtDraft[St.rid]||'','aria-label':'Your fake tag',placeholder:'e.g. Silver Bells'});const rid=St.rid;i.oninput=()=>{txtDraft[rid]=i.value;e.textContent='';b.disabled=!i.value.trim()};
  const go=()=>{const t=i.value.trim();if(t)submit(t)},b=$('button',{textContent:'Attach my tag',disabled:!i.value.trim(),onclick:go});i.onkeydown=v=>{if(v.key==='Enter')go()};const e=$('p',{class:'err',textContent:rejected?"Whoa, that's the real tag! Write a fake one.":''});rejected=false;
- show(bar(),mid($('h2',{textContent:'What could this be?'}),$('p',{textContent:'Look at the drawing on the TV. Write a fake title that people will believe.'}),i,e,b))}
+ show(bar(),mid($('h2',{textContent:'What could this be?'}),$('p',{textContent:'Look at the drawing on the TV. Write a fake answer: a Christmas thing, song, movie or quote.'}),i,e,b))}
 function vote(){const own=St.own[me.id];show(bar(),mid($('h2',{textContent:'Pick the real tag'}),...St.op.map((o,i)=>i===own?null:$('button',{class:'vote',textContent:o,onclick:()=>submit(i)}))))}
 
 /* ===================== entry ===================== */
